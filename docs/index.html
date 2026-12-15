@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101714"><meta name="description" content="A consent-first social camera experience.">
+<meta name="theme-color" content="#172a4a"><meta name="description" content="A consent-first social camera experience.">
 <title>Frame — Your privacy, in focus</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
@@ -133,6 +133,117 @@ body{background:radial-gradient(ellipse at 85% 2%,#e5edd8 0,transparent 29%),rad
 .account-menu{position:relative}.account-menu summary{list-style:none;cursor:pointer}.account-menu summary::-webkit-details-marker{display:none}.account-pop{position:absolute;right:0;top:48px;width:min(330px,calc(100vw - 36px));z-index:30;background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 24px 70px #10201826;display:grid;gap:8px}.account-pop label{font-size:10px;color:var(--muted);font-weight:700}.account-pop input:not([type=checkbox]){width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;font-size:12px}.auth-actions{display:flex;gap:6px;flex-wrap:wrap}.auth-actions .btn{padding:9px 11px}.checkline{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-top:8px}.face-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:2;object-fit:fill}.camera-stage-video{display:none!important}.face-gallery{display:grid;gap:7px;margin:12px 0}.face-gallery-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#f3f6ef;border-radius:9px;font-size:11px}.face-gallery-row button{border:0;background:transparent;color:#8b4a3d;font-size:10px}.consent-check{margin:12px 0}.empty-state{padding:25px;text-align:center;color:var(--muted);font-size:12px}.api-error{color:#a3483f!important}
 @media(max-width:680px){.account-pop{right:-4px}.top-actions{gap:6px}.top-actions>.pill{display:none}}
 
+
+/* ARC-INSPIRED BLUE SYSTEM — Frame visual refresh */
+:root{
+ --bg:#eef3fb;--paper:rgba(255,255,255,.94);--ink:#17263f;--muted:#73829a;--line:#dfe7f3;
+ --green:#a9c8ff;--deep:#172b4d;--lime:#a9c8ff;--red:#d96d79;
+ --shadow:0 14px 42px rgba(28,55,94,.07);
+ --blue:#6f9fe8;--blue-strong:#477bc9;--blue-pale:#e8f1ff;--navy:#152743;
+ --ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.2,.9,.25,1.25);
+}
+html{background:var(--bg)}
+body{color:var(--ink);background:
+ radial-gradient(ellipse at 90% 0%,rgba(157,190,242,.24),transparent 34%),
+ radial-gradient(ellipse at 0% 82%,rgba(197,216,247,.22),transparent 36%),var(--bg)}
+.app{grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--navy);color:#edf4ff;padding:25px 17px;border-right:1px solid rgba(255,255,255,.08);box-shadow:8px 0 34px rgba(24,47,82,.07)}
+.sidebar:before{background:
+ radial-gradient(circle at 12% 0%,rgba(112,159,232,.22),transparent 38%),
+ linear-gradient(160deg,#1b355a 0%,#142642 60%,#10203a 100%)}
+.brand{color:#f3f7ff;letter-spacing:-.4px}
+.brand-mark{background:linear-gradient(145deg,#c7dcff,#80a9ed);color:#172b4d;box-shadow:0 0 0 5px rgba(151,187,244,.12),0 8px 24px rgba(92,139,211,.22)}
+.eyebrow{color:#91a7c8}
+.nav{gap:7px}
+.nav button{color:#b5c4da;border-radius:13px;padding:12px 13px}
+.nav button:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateX(2px)}
+.nav button.active{background:linear-gradient(100deg,#d9e8ff,#b8d1fa);color:#1b3559;box-shadow:0 6px 18px rgba(5,17,38,.12)}
+.nav button:before{background:#5489d7}
+.privacy-note{background:rgba(133,171,228,.10);border:1px solid rgba(174,202,243,.16);backdrop-filter:blur(14px)}
+.privacy-note>span{color:#a9c8fb}
+.privacy-note p,.user small{color:#a8bad4}
+.user{border-color:rgba(255,255,255,.12)}
+.avatar{background:#d8e7ff;color:#28466f}
+.main{max-width:1580px;padding:32px clamp(22px,4vw,60px) 64px}
+.topbar{position:relative;z-index:60;margin-bottom:30px}
+.crumb{color:#71829b}
+.top-actions{gap:9px}
+.pill{background:#e4edfb;color:#42699f;box-shadow:inset 0 0 0 1px #d2e1f7}
+.account-menu summary{background:rgba(255,255,255,.88);border:1px solid #dce6f3;color:#243b5b}
+.account-menu summary:hover{background:#fff;border-color:#b9cdea}
+.account-pop{z-index:100;top:calc(100% + 10px);width:min(360px,calc(100vw - 34px));max-height:calc(100vh - 110px);overflow:auto;padding:20px;border-radius:19px;background:rgba(255,255,255,.97);border-color:#dbe6f4;box-shadow:0 24px 70px rgba(29,55,91,.2);backdrop-filter:blur(22px)}
+.account-pop label{color:#60738f}
+.account-pop input:not([type=checkbox]){border-color:#dce6f3;background:#f9fbff;color:var(--ink);border-radius:11px;padding:11px 12px}
+.account-pop input:focus{outline:0;border-color:#7da5df;box-shadow:0 0 0 3px rgba(112,159,232,.17)}
+.heading{margin-bottom:24px}
+.heading h1{color:#172a46;font-size:clamp(29px,3.2vw,42px);letter-spacing:-1.8px}
+.heading h1:after{background:linear-gradient(90deg,#75a2e5,#b8d1fa);height:4px;width:46px}
+.heading p{color:#71819a}
+.btn{border-radius:12px;font-size:12px;letter-spacing:.05px}
+.btn.primary{background:linear-gradient(135deg,#24436d,#172b4d);color:#fff;box-shadow:0 5px 14px rgba(28,55,94,.13)}
+.btn.primary:hover{box-shadow:0 10px 25px rgba(45,83,137,.22)}
+.btn.lime{background:linear-gradient(135deg,#c5dcff,#9ebdf0);color:#1c3559;box-shadow:0 5px 16px rgba(99,143,207,.14)}
+.btn.lime:hover{box-shadow:0 10px 24px rgba(99,143,207,.22)}
+.btn.ghost,.icon-btn{background:rgba(255,255,255,.9);border:1px solid #dfe7f2;color:#29415f}
+.btn.ghost:hover,.icon-btn:hover{background:#f6f9ff;border-color:#bfd1eb}
+.btn:focus-visible,.nav button:focus-visible,.icon-btn:focus-visible{outline:3px solid #8db3ed;outline-offset:3px}
+.stats{gap:16px;margin-bottom:18px}
+.stat,.panel{background:var(--paper);border:1px solid rgba(215,226,241,.9);border-radius:21px;box-shadow:0 10px 34px rgba(31,58,95,.055);backdrop-filter:blur(16px)}
+.stat{padding:20px 22px}
+.stat:hover,.feed-card:hover{border-color:#c5d7f0;box-shadow:0 18px 42px rgba(42,76,124,.10)}
+.stat-top{color:#71819a}
+.stat strong{color:#1d3558}
+.stat small{color:#7c8da6}
+.stat-icon,.activity-icon{background:#edf4ff;color:#5d83bc;border-radius:12px}
+.grid-main{grid-template-columns:minmax(0,1.6fr) minmax(280px,.88fr);gap:18px}
+.panel{padding:23px;margin-bottom:18px}
+.panel h3{color:#203653;font-size:15px}
+.panel-head{margin-bottom:18px}
+.muted{color:#7b8ba2}
+.live-card{background:radial-gradient(circle at 50% 42%,#315582 0%,#1d3558 48%,#122541 100%);border:1px solid rgba(179,207,248,.16);border-radius:17px;min-height:260px}
+.live-card:before,.live-card:after{border-color:rgba(197,218,249,.12)}
+.live-label{background:rgba(220,235,255,.12);border:1px solid rgba(220,235,255,.18);backdrop-filter:blur(10px);color:#e6f0ff}
+.live-label i{background:#8db9f7;box-shadow:0 0 0 4px rgba(141,185,247,.13)}
+.camera-symbol{background:rgba(226,239,255,.12);color:#e4efff;box-shadow:0 0 0 12px rgba(226,239,255,.05),0 0 55px rgba(137,179,239,.19)}
+.camera-copy span{color:#bdcde2}
+.live-controls{gap:11px}
+.consent-row{border-color:#e8eef7}
+.face{background:#e5efff;color:#5278ad}
+.status{background:#edf3fb;color:#5e7492}
+.status.pending{background:#e5efff;color:#42699f}
+.feed-card{border-color:#e0e9f5;background:#fff;border-radius:17px}
+.feed-art,.feed-card:nth-child(2) .feed-art,.feed-card:nth-child(3) .feed-art{background:linear-gradient(135deg,#e3edfc,#a9c3e9);color:#365d92}
+.empty-state{color:#8090a7;line-height:1.6}
+.search,.camera-toolbar select,.camera-toolbar input,.enroll-input{border-color:#dce6f3;background:#fbfcff;color:#263d5d;border-radius:11px}
+.search:focus,.camera-toolbar select:focus,.camera-toolbar input:focus,.enroll-input:focus{border-color:#80a8e2;box-shadow:0 0 0 3px rgba(112,159,232,.16)}
+.enroll-panel{background:#f5f8fe;border-color:#e0e9f5}
+.face-gallery-row{background:#eff5ff;color:#34527a}
+.face-gallery-row button{color:#5278ad}
+.modal-backdrop{background:rgba(15,31,55,.55)}
+.modal{background:#fbfdff;border:1px solid #e0e9f5;color:#1d3558}
+.modal h2{color:#203653}
+.toast{background:#1b3457;color:#f2f7ff;box-shadow:0 12px 35px rgba(20,42,72,.22)}
+.main:before{background:rgba(126,166,226,.14)}
+.camera-indicator{color:#7287a4}
+.camera-indicator:before{background:#78a5e6;box-shadow:0 0 0 4px rgba(120,165,230,.16)}
+#overviewConsentPreview .consent-row{padding:10px 0}
+#overviewPendingCount{font-size:10px;letter-spacing:.35px}
+/* Prevent the account flyout from being painted underneath the animated page. */
+.topbar{isolation:isolate}
+.account-menu[open] .account-pop{animation:account-in .22s var(--ease) both}
+@keyframes account-in{from{opacity:0;transform:translateY(-5px) scale(.99)}to{opacity:1;transform:none}}
+@media(max-width:1100px){.app{grid-template-columns:220px minmax(0,1fr)}.main{padding-left:26px;padding-right:26px}.grid-main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){
+ .app{display:block}.sidebar{height:auto;position:relative;padding:14px 15px;border-right:0;border-bottom:1px solid rgba(255,255,255,.1)}
+ .brand{padding:0}.nav{display:flex;overflow-x:auto;margin-top:12px;padding-bottom:2px}.nav button{white-space:nowrap;padding:9px 11px;font-size:11px}.nav .ico{display:none}
+ .eyebrow,.privacy-note,.user{display:none}.main{padding:21px 15px 42px}.topbar{margin-bottom:23px;gap:12px;align-items:flex-start}
+ .top-actions{flex-wrap:wrap;justify-content:flex-end}.top-actions>.pill{display:none}.account-pop{right:0;top:calc(100% + 8px)}
+ .heading{align-items:flex-start;gap:14px;flex-direction:column}.stats{grid-template-columns:1fr;gap:9px}.stat{padding:15px 17px}.stat strong{font-size:23px}
+ .grid-main{grid-template-columns:1fr}.feed-grid{grid-template-columns:1fr}.panel{padding:17px}
+}
+@media(min-width:681px) and (max-width:1100px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:16px}.stat-top{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.camera-symbol,.live-card:before,.live-card:after{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -163,7 +274,7 @@ body{background:radial-gradient(ellipse at 85% 2%,#e5edd8 0,transparent 29%),rad
 <div class="panel"><div class="panel-head"><h3>Camera preview</h3><span class="muted">LOCAL PREVIEW</span></div><div class="live-card" id="preview"><span class="live-label"><i></i> CAMERA STANDBY</span><div class="camera-symbol">◉</div><div class="camera-copy"><b>Your camera, your call.</b><span>Start a preview when you're ready.</span></div></div><div class="live-controls"><button class="btn lime" id="startCamera">Start preview</button><button class="btn ghost" data-go="live">Camera settings ↗</button></div></div>
 <div class="panel"><div class="panel-head"><h3>Recently shared</h3><button class="btn ghost" data-go="feed">View all</button></div><div class="feed-grid" id="overviewFeed"><div class="empty-state">Connect your account to load approved shared recordings.</div></div></div>
 </div><div>
-<div class="panel"><div class="panel-head"><h3>Needs your attention</h3><span class="muted">2 REQUESTS</span></div><div id="overviewConsentPreview" class="empty-state">Connect your account to load real consent requests.</div><button class="btn ghost" style="width:100%;margin-top:14px" data-go="consent">Review requests</button></div>
+<div class="panel"><div class="panel-head"><h3>Needs your attention</h3><span class="muted" id="overviewPendingCount">SIGN IN TO LOAD</span></div><div id="overviewConsentPreview" class="empty-state">Connect your account to load real consent requests.</div><button class="btn ghost" style="width:100%;margin-top:14px" data-go="consent">Review requests</button></div>
 <div class="panel"><div class="panel-head"><h3>Recent activity</h3><span class="muted">THIS WEEK</span></div><div class="empty-state" id="activityState">Your recent activity will appear here when connected backend events are available.</div></div>
 </div></div>
 </section>
@@ -228,7 +339,7 @@ document.getElementById('authLogout').addEventListener('click',()=>{apiToken='';
 function empty(id,msg){document.getElementById(id).innerHTML='<div class="empty-state">'+msg+'</div>'}
 async function loadWorkspace(){if(!apiToken){renderSignedOut();return}try{const [me,friends,friendRequests,consents,recordings,feed]=await Promise.all([api('/api/auth/me'),api('/api/friends'),api('/api/friend-requests'),api('/api/consents'),api('/api/recordings'),api('/api/feed')]);apiUser=me.user;setAuthUI('Signed in · data loaded from your backend.');renderPeople(friends.friends,friendRequests);renderConsents(consents.consents);renderRecordings(recordings.recordings,friends.friends);renderFeed(feed.feed);const pending=consents.consents.filter(x=>x.is_recipient&&x.status==='pending').length;document.querySelectorAll('.stat strong')[0].textContent=recordings.recordings.length;document.querySelectorAll('.stat strong')[1].textContent=friends.friends.length;document.querySelectorAll('.stat strong')[2].textContent=pending;document.getElementById('consentCount').textContent=pending+' PENDING';const navConsent=document.querySelector('[data-page="consent"] .status');if(navConsent)navConsent.textContent=pending}catch(e){setAuthUI('Backend connection failed: '+e.message);toast('Could not load workspace data: '+e.message)}}
 function renderPeople(items,requests){document.getElementById('peopleCount').textContent=items.length+' CONNECTIONS';const host=document.getElementById('peopleList');host.replaceChildren();if(!items.length)empty('peopleList','No accepted connections yet. Send a request to another Frame account.');items.forEach(p=>{const row=document.createElement('div');row.className='consent-row';const face=document.createElement('div');face.className='face';face.textContent=(p.name||'?').slice(0,1).toUpperCase();const details=document.createElement('div');details.innerHTML='<b>'+escapeHtml(p.name)+'</b><small>'+escapeHtml(p.email)+'</small>';const badge=document.createElement('span');badge.className='status';badge.textContent='Connected';row.append(face,details,badge);host.append(row)});const incoming=document.getElementById('incomingFriends');incoming.replaceChildren();document.getElementById('incomingCount').textContent=requests.incoming.length+' NEW';if(!requests.incoming.length)empty('incomingFriends','No incoming requests.');requests.incoming.forEach(item=>{const row=document.createElement('div');row.className='consent-row';const detail=document.createElement('div');detail.innerHTML='<b>'+escapeHtml(item.name)+'</b><small>'+escapeHtml(item.email)+'</small>';const actions=document.createElement('div');actions.style.marginLeft='auto';actions.style.display='flex';actions.style.gap='6px';['accepted','rejected'].forEach(decision=>{const button=document.createElement('button');button.className='btn '+(decision==='accepted'?'lime':'ghost');button.textContent=decision==='accepted'?'Accept':'Decline';button.onclick=async()=>{try{await api('/api/friend-requests/'+item.id+'/respond',{method:'POST',body:JSON.stringify({decision})});await loadWorkspace();toast('Friend request updated.')}catch(e){toast(e.message)}};actions.append(button)});row.append(detail,actions);incoming.append(row)});if(requests.outgoing.length){const p=document.createElement('p');p.className='muted';p.textContent=requests.outgoing.length+' outgoing request(s) awaiting response.';incoming.append(p)}}
-function renderConsents(items){const preview=document.getElementById('overviewConsentPreview');if(preview){preview.replaceChildren();const pendingPreview=items.filter(x=>x.is_recipient&&x.status==='pending').slice(0,2);if(!pendingPreview.length){preview.textContent='No pending requests.'}else{pendingPreview.forEach(item=>{const row=document.createElement('div');row.className='consent-row';const person=document.createElement('div');person.className='face';person.textContent=(item.requester||'?').slice(0,1);const text=document.createElement('div');text.innerHTML='<b>'+escapeHtml(item.requester||'Frame member')+'</b><small>'+escapeHtml(item.recording||('Recording #'+item.recording_id))+'</small>';const badge=document.createElement('span');badge.className='status pending';badge.textContent='Pending';row.append(person,text,badge);preview.append(row)})}}const host=document.getElementById('consentList');host.replaceChildren();const pending=items.filter(x=>x.is_recipient&&x.status==='pending');document.getElementById('consentCount').textContent=pending.length+' PENDING';if(!items.length){empty('consentList','No consent requests found for this account.');return}items.forEach(item=>{const row=document.createElement('div');row.className='consent-row';const other=item.is_recipient?item.requester:item.recipient;const detail=(item.recording||('Recording #'+item.recording_id))+' · '+(item.is_recipient?'Needs your response':'Requested by you');const name=document.createElement('div');name.innerHTML='<b>'+escapeHtml(other||'Frame member')+'</b><small>'+escapeHtml(detail)+'</small>';const badge=document.createElement('span');badge.className='status '+(item.status==='pending'?'pending':'');badge.textContent=item.status;row.append(name,badge);if(item.is_recipient&&item.status==='pending'){const actions=document.createElement('div');actions.style.marginLeft='auto';actions.style.display='flex';actions.style.gap='6px';['approved','denied'].forEach(decision=>{const b=document.createElement('button');b.className='btn '+(decision==='approved'?'lime':'ghost');b.textContent=decision==='approved'?'Approve':'Deny';b.addEventListener('click',async()=>{if(!confirm('Record your '+decision+' decision for this consent request?'))return;try{await api('/api/consents/'+item.id+'/respond',{method:'POST',body:JSON.stringify({decision})});toast('Your decision was saved.');await loadWorkspace()}catch(e){toast(e.message)}});actions.append(b)});row.append(actions)}host.append(row)})}
+function renderConsents(items){const pendingTotal=items.filter(x=>x.is_recipient&&x.status==='pending').length;const pendingLabel=document.getElementById('overviewPendingCount');if(pendingLabel)pendingLabel.textContent=apiUser?pendingTotal+' PENDING':'SIGN IN TO LOAD';const preview=document.getElementById('overviewConsentPreview');if(preview){preview.replaceChildren();const pendingPreview=items.filter(x=>x.is_recipient&&x.status==='pending').slice(0,2);if(!pendingPreview.length){preview.textContent='No pending requests.'}else{pendingPreview.forEach(item=>{const row=document.createElement('div');row.className='consent-row';const person=document.createElement('div');person.className='face';person.textContent=(item.requester||'?').slice(0,1);const text=document.createElement('div');text.innerHTML='<b>'+escapeHtml(item.requester||'Frame member')+'</b><small>'+escapeHtml(item.recording||('Recording #'+item.recording_id))+'</small>';const badge=document.createElement('span');badge.className='status pending';badge.textContent='Pending';row.append(person,text,badge);preview.append(row)})}}const host=document.getElementById('consentList');host.replaceChildren();const pending=items.filter(x=>x.is_recipient&&x.status==='pending');document.getElementById('consentCount').textContent=pending.length+' PENDING';if(!items.length){empty('consentList','No consent requests found for this account.');return}items.forEach(item=>{const row=document.createElement('div');row.className='consent-row';const other=item.is_recipient?item.requester:item.recipient;const detail=(item.recording||('Recording #'+item.recording_id))+' · '+(item.is_recipient?'Needs your response':'Requested by you');const name=document.createElement('div');name.innerHTML='<b>'+escapeHtml(other||'Frame member')+'</b><small>'+escapeHtml(detail)+'</small>';const badge=document.createElement('span');badge.className='status '+(item.status==='pending'?'pending':'');badge.textContent=item.status;row.append(name,badge);if(item.is_recipient&&item.status==='pending'){const actions=document.createElement('div');actions.style.marginLeft='auto';actions.style.display='flex';actions.style.gap='6px';['approved','denied'].forEach(decision=>{const b=document.createElement('button');b.className='btn '+(decision==='approved'?'lime':'ghost');b.textContent=decision==='approved'?'Approve':'Deny';b.addEventListener('click',async()=>{if(!confirm('Record your '+decision+' decision for this consent request?'))return;try{await api('/api/consents/'+item.id+'/respond',{method:'POST',body:JSON.stringify({decision})});toast('Your decision was saved.');await loadWorkspace()}catch(e){toast(e.message)}});actions.append(b)});row.append(actions)}host.append(row)})}
 function renderRecordings(items,friends){const host=document.getElementById('recordGrid');host.replaceChildren();if(!items.length){empty('recordGrid','No backend recordings yet. Browser test recordings are downloaded locally and are not uploaded.');return}items.forEach(item=>{const card=document.createElement('article');card.className='feed-card';const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.style.width='100%';video.style.maxHeight='180px';video.style.background='#17251e';const info=document.createElement('div');info.className='feed-info';info.innerHTML='<b>'+escapeHtml(item.filename||('Recording '+item.id))+'</b><p>'+escapeHtml(item.consent_status||'private')+' · '+(item.is_shared?'Shared':'Private')+'</p>';card.append(video,info);fetch(apiUrl('/api/recordings/'+item.id+'/media'),{headers:{Authorization:'Bearer '+apiToken}}).then(response=>{if(!response.ok)throw new Error('Media unavailable');return response.blob()}).then(blob=>{video.src=URL.createObjectURL(blob)}).catch(()=>{video.replaceWith(Object.assign(document.createElement('div'),{className:'feed-art',textContent:'Temporary media unavailable'}))});if(!item.is_shared&&friends.length){const action=document.createElement('button');action.className='btn ghost';action.textContent='Request consent';action.style.margin='0 12px 12px';action.onclick=async()=>{const chosen=friends.filter(friend=>confirm('Request consent from '+friend.name+'?'));if(!chosen.length)return;try{await api('/api/recordings/'+item.id+'/request-consent',{method:'POST',body:JSON.stringify({recipient_ids:chosen.map(x=>x.id)})});toast('Consent requests sent. The recording remains private until everyone approves.');await loadWorkspace()}catch(e){toast(e.message)}};card.append(action)}host.append(card)})}
 function renderFeed(items){['feedGrid','overviewFeed'].forEach(id=>{const host=document.getElementById(id);if(!host)return;host.replaceChildren();if(!items.length){const p=document.createElement('div');p.className='empty-state';p.textContent='Nothing has been shared with you yet. Approved recordings will appear here.';host.append(p);return}items.slice(0,id==='overviewFeed'?3:100).forEach(item=>{const card=document.createElement('article');card.className='feed-card';const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.style.width='100%';video.style.maxHeight='210px';video.style.background='#17251e';const info=document.createElement('div');info.className='feed-info';info.innerHTML='<b>'+escapeHtml(item.filename||('Recording '+item.id))+'</b><p>Shared by '+escapeHtml(item.owner)+' · Approved</p>';card.append(video,info);fetch(apiUrl('/api/recordings/'+item.id+'/media'),{headers:{Authorization:'Bearer '+apiToken}}).then(response=>{if(!response.ok)throw new Error('Media unavailable');return response.blob()}).then(blob=>{video.src=URL.createObjectURL(blob)}).catch(()=>{video.replaceWith(Object.assign(document.createElement('div'),{className:'feed-art',textContent:'Media unavailable'}))});host.append(card)})})}
 function renderSignedOut(){renderPeople([],{incoming:[],outgoing:[]});renderConsents([]);renderRecordings([] ,[]);renderFeed([]);document.querySelectorAll('.stat strong').forEach(x=>x.textContent='—')}
