@@ -68,6 +68,67 @@ body{background:radial-gradient(ellipse at 84% 5%,#e8f0dc 0,transparent 30%),rad
 @media(max-width:680px){.sidebar:before{background:linear-gradient(120deg,#172820,#101a15)}.nav button.active:before{display:none}.main:before{width:230px;height:230px;right:-130px}}
 @media(prefers-reduced-motion:reduce){.camera-symbol,.live-card:before,.live-card:after{animation:none!important}}
 
+
+/* FRAME 2.0 — cohesive motion, depth and responsive polish */
+:root{--ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.2,.9,.25,1.25);--ink:#17251e;--lime:#c8f169}
+body{background:radial-gradient(ellipse at 85% 2%,#e5edd8 0,transparent 29%),radial-gradient(ellipse at 2% 88%,#edf0e8 0,transparent 33%),var(--bg)}
+.sidebar{isolation:isolate;overflow:hidden}
+.sidebar:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 0 0,#c8f1691c,transparent 38%),linear-gradient(155deg,#1c3025,#101914 80%)}
+.brand-mark{box-shadow:0 0 0 5px #c8f16915,0 8px 26px #c8f16922;transition:transform .5s var(--spring)}
+.brand:hover .brand-mark{transform:rotate(-10deg) scale(1.1)}
+.nav button{position:relative;overflow:hidden;transition:background .25s,color .25s,transform .3s var(--spring)}
+.nav button:before{content:"";position:absolute;left:0;top:20%;height:60%;width:3px;border-radius:0 4px 4px 0;background:var(--lime);transform:scaleY(0);transition:transform .25s}
+.nav button.active:before{transform:scaleY(1)}
+.nav button:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent,#ffffff13,transparent);transform:translateX(-130%);transition:transform .65s}
+.nav button:hover:after{transform:translateX(130%)}
+.topbar{animation:top-in .65s var(--ease) both}
+@keyframes top-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.page.active{animation:page-in .55s var(--ease) both}
+@keyframes page-in{from{opacity:0;transform:translateY(15px) scale(.995);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+.page.active .heading{animation:rise .65s .04s var(--ease) both}
+.page.active .stat{animation:rise .6s calc(.08s + var(--i,0)*.07s) var(--ease) both}
+.page.active .panel{animation:rise .65s calc(.12s + var(--i,0)*.07s) var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.stat,.panel,.feed-card{transition:transform .38s var(--ease),box-shadow .38s,border-color .3s}
+.stat:hover,.feed-card:hover{transform:translateY(-5px) scale(1.008);box-shadow:0 22px 58px #18231b13;border-color:#d5e4c4}
+.panel:hover{border-color:#dce8d2;box-shadow:0 22px 65px #18231b10}
+.live-card{background:radial-gradient(circle at 50% 45%,#344b3b 0,#1a2a21 49%,#111b16 100%)}
+.live-card:before,.live-card:after{animation:orbit 26s linear infinite}
+.live-card:after{animation-direction:reverse;animation-duration:38s}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.camera-symbol{box-shadow:0 0 0 12px #ffffff08,0 0 55px #c8f16920;animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 12px #ffffff08,0 0 40px #c8f16914}50%{transform:scale(1.05);box-shadow:0 0 0 19px #ffffff05,0 0 65px #c8f1692b}}
+.btn{transition:transform .25s var(--spring),box-shadow .25s,border-color .25s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.nav button:focus-visible,.icon-btn:focus-visible{outline:3px solid #a6d84e;outline-offset:3px}
+.btn.primary:hover,.btn.lime:hover{box-shadow:0 10px 28px #17251e25}
+.icon-btn{transition:transform .25s var(--spring),background .25s}
+.icon-btn:hover{transform:translateY(-2px) rotate(5deg);background:#f4f8ed}
+.modal-backdrop{opacity:0;transition:opacity .24s;pointer-events:none}
+.modal-backdrop.open{opacity:1;pointer-events:auto}
+.modal{transform:translateY(16px) scale(.97);transition:transform .35s var(--spring)}
+.modal-backdrop.open .modal{transform:none}
+.feed-art{position:relative;overflow:hidden}
+.feed-art:after{content:"";position:absolute;inset:-60%;background:linear-gradient(110deg,transparent 42%,#ffffff55 50%,transparent 58%);transform:translateX(-75%) rotate(12deg);transition:transform .8s}
+.feed-card:hover .feed-art:after{transform:translateX(75%) rotate(12deg)}
+.heading h1{letter-spacing:-1.7px}
+.heading h1:after{content:"";display:block;width:42px;height:3px;border-radius:4px;background:var(--lime);margin-top:10px;transform-origin:left;animation:line-in .7s .25s var(--ease) both}
+@keyframes line-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.camera-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:15px}
+.camera-toolbar select,.camera-toolbar input,.enroll-input{border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;font-size:12px;min-width:150px}
+.camera-toolbar input{flex:1}
+.camera-toolbar select:focus,.camera-toolbar input:focus,.enroll-input:focus{outline:0;border-color:#a8ce62;box-shadow:0 0 0 3px #c8f16938}
+.camera-stage-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:15px}
+.camera-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.camera-bottom{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.camera-indicator{display:inline-flex;align-items:center;gap:7px;font-size:10px;color:#aab8ad}
+.camera-indicator:before{content:"";width:7px;height:7px;border-radius:50%;background:#a6d95d;box-shadow:0 0 0 4px #a6d95d22}
+.enroll-panel{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;background:#f7f9f3;border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:17px}
+.enroll-panel label{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.enroll-panel input{width:100%}
+@media(max-width:680px){.camera-toolbar{align-items:stretch}.camera-toolbar select,.camera-toolbar input{width:100%}.enroll-panel{grid-template-columns:1fr}.nav button.active:before{display:none}}
+@media(prefers-reduced-motion:reduce){.camera-symbol,.live-card:before,.live-card:after{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -102,7 +163,34 @@ body{background:radial-gradient(ellipse at 84% 5%,#e8f0dc 0,transparent 30%),rad
 <div class="panel"><div class="panel-head"><h3>Recent activity</h3><span class="muted">THIS WEEK</span></div><div class="activity"><div class="activity-row"><div class="activity-icon">✓</div><div><b>Consent approved</b><small>Alex approved a shared clip</small></div><span class="time">2h</span></div><div class="activity-row"><div class="activity-icon">▤</div><div><b>Recording saved</b><small>New recording added to library</small></div><span class="time">1d</span></div><div class="activity-row"><div class="activity-icon">♧</div><div><b>New connection</b><small>Sam joined your circle</small></div><span class="time">2d</span></div></div></div>
 </div></div>
 </section>
-<section class="page" id="page-live"><div class="heading"><div><h1>Live camera</h1><p>Preview locally before you decide to record or share.</p></div><span class="pill">● Private preview</span></div><div class="panel"><div class="panel-head"><h3>Camera preview</h3><span class="muted" id="cameraState">CAMERA OFF</span></div><div class="live-card" id="livePreview" style="min-height:360px"><span class="live-label"><i></i> LOCAL ONLY</span><div class="camera-symbol">◉</div><div class="camera-copy"><b>Nothing is being shared.</b><span>Allow camera access to start a local preview.</span></div></div><div class="live-controls"><button class="btn lime" id="liveStart">Start camera</button><button class="btn ghost" id="recordBtn">Start recording</button></div><p class="muted" style="margin-top:14px">This GitHub Pages preview does not connect to the Python face-recognition backend or save recordings.</p></div></section>
+<section class="page" id="page-live">
+<div class="heading"><div><h1>Camera studio</h1><p>Your camera stays local. Nothing is recorded or shared without an explicit action.</p></div><span class="pill">✳ Privacy-first preview</span></div>
+<div class="grid-main">
+<div class="panel">
+<div class="panel-head"><h3>Live camera</h3><span class="muted" id="cameraState">CAMERA OFF</span></div>
+<div class="live-card" id="livePreview" style="min-height:390px">
+<span class="live-label"><i></i> LOCAL PREVIEW</span>
+<div class="camera-symbol">◉</div><div class="camera-copy"><b>Your camera, your call.</b><span>Choose a source and start a private preview.</span></div>
+</div>
+<div class="camera-toolbar">
+<select id="cameraSource" aria-label="Camera source"><option value="webcam">Laptop / USB webcam</option><option value="hololens">HoloLens stream URL</option></select>
+<select id="cameraDevice" aria-label="Camera device"><option value="">Default camera</option></select>
+<input id="hololensUrl" type="url" placeholder="HoloLens HTTPS stream URL" hidden>
+</div>
+<div class="live-controls"><button class="btn lime" id="liveStart">Start camera</button><button class="btn ghost" id="stopCamera" disabled>Stop preview</button><button class="btn primary" id="recordBtn" disabled>Start recording</button></div>
+<div class="camera-bottom"><span class="camera-indicator" id="cameraPrivacy">Preview is processed in this browser</span><span class="muted" id="recordState">NOT RECORDING</span></div>
+<div class="enroll-panel"><div><label for="faceLabel">LOCAL TEST ENROLLMENT LABEL</label><input class="enroll-input" id="faceLabel" maxlength="60" placeholder="e.g. Test participant A"></div><button class="btn ghost" id="enrollFace" disabled>＋ Enroll current face</button></div>
+<p class="muted" id="enrollStatus" style="margin:10px 2px 0">Face matching is not enabled in this static preview. Enrollment requires the browser recognition module.</p>
+</div>
+<div>
+<div class="panel"><div class="panel-head"><h3>Privacy controls</h3><span class="muted">SESSION</span></div>
+<div class="activity">
+<div class="activity-row"><div class="activity-icon">◉</div><div><b>Camera access</b><small>Only after you press Start</small></div><span class="status" id="cameraPermission">Off</span></div>
+<div class="activity-row"><div class="activity-icon">▧</div><div><b>Recording</b><small>Saved locally after you stop</small></div><span class="status" id="recordPermission">Off</span></div>
+<div class="activity-row"><div class="activity-icon">♡</div><div><b>Sharing</b><small>No automatic uploads</small></div><span class="status">Off</span></div>
+</div></div>
+<div class="panel"><div class="panel-head"><h3>Before you record</h3></div><p class="muted" style="line-height:1.8">Make sure everyone visible understands the test and agrees to participate. This camera studio creates a local preview and downloadable test recording; it does not determine consent or authorize publishing.</p><button class="btn ghost" style="width:100%" id="cameraHelp">Read privacy notes ↗</button></div>
+</div></div></section>
 <section class="page" id="page-recordings"><div class="heading"><div><h1>Your recordings</h1><p>Keep track of the moments you've captured.</p></div><input class="search" id="recordSearch" placeholder="⌕  Search recordings"></div><div class="panel"><div class="feed-grid" id="recordGrid"></div></div></section>
 <section class="page" id="page-feed"><div class="heading"><div><h1>Shared feed</h1><p>Moments shared with you, with everyone's permission.</p></div><span class="pill">Consent-led sharing</span></div><div class="panel"><div class="feed-grid"><article class="feed-card"><div class="feed-art">☀</div><div class="feed-info"><b>Sunday afternoon</b><p>Shared by Alex · Approved</p></div></article><article class="feed-card"><div class="feed-art">☕</div><div class="feed-info"><b>A slow morning</b><p>Shared by Sam · Approved</p></div></article><article class="feed-card"><div class="feed-art">🌿</div><div class="feed-info"><b>Out for a walk</b><p>Shared by Morgan · Approved</p></div></article></div></div></section>
 <section class="page" id="page-consent"><div class="heading"><div><h1>Consent requests</h1><p>People should always have a say in how they're represented.</p></div></div><div class="panel"><div class="panel-head"><h3>Waiting for your response</h3><span class="muted">2 REQUESTS</span></div><div id="consentList"><div class="consent-row"><div class="face">M</div><div><b>Morgan Lee</b><small>Sunday afternoon · 1 clip</small></div><button class="btn lime consentAction">Review</button></div><div class="consent-row"><div class="face" style="background:#c7d5e6">J</div><div><b>Jamie Chen</b><small>City walk · 2 clips</small></div><button class="btn lime consentAction">Review</button></div></div></div></section>
@@ -117,9 +205,67 @@ const toastEl=document.getElementById('toast');function toast(s){toastEl.textCon
 const modal=document.getElementById('modal');function ask(title,body,confirm,callback){document.getElementById('modalTitle').textContent=title;document.getElementById('modalText').textContent=body;document.getElementById('modalConfirm').textContent=confirm;modal.classList.add('open');document.getElementById('modalConfirm').onclick=()=>{modal.classList.remove('open');callback?.()}}
 document.getElementById('modalCancel').onclick=()=>modal.classList.remove('open');modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
 document.getElementById('help').onclick=()=>ask('Welcome to Frame','This is an interactive visual demo. Camera preview runs locally in your browser; account, consent and recording data are sample content.','Got it');
-async function startCamera(target){try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=stream;v.style.cssText='width:100%;height:100%;object-fit:cover;position:absolute;inset:0';target.innerHTML='';target.append(v);const tag=document.createElement('span');tag.className='live-label';tag.innerHTML='<i></i> CAMERA PREVIEW';target.append(tag);toast('Camera preview is on — nothing is being uploaded.');document.getElementById('cameraState').textContent='CAMERA ON'}catch(e){toast('Camera access was blocked or is unavailable. Check browser permissions.')}} 
-document.getElementById('startCamera').onclick=()=>startCamera(document.getElementById('preview'));document.getElementById('liveStart').onclick=()=>startCamera(document.getElementById('livePreview'));
-document.getElementById('recordBtn').onclick=()=>{recording=!recording;document.getElementById('recordBtn').textContent=recording?'Stop recording':'Start recording';toast(recording?'Demo recording state started. No file will be saved.':'Demo recording state stopped. No file was saved.')};
+
+/* Camera studio: real local preview + explicit local download; no silent upload. */
+let studioStream=null,mediaRecorder=null,recordedChunks=[],studioVideo=null;
+const cameraStateEl=document.getElementById('cameraState');
+const cameraSource=document.getElementById('cameraSource');
+const cameraDevice=document.getElementById('cameraDevice');
+const hololensUrl=document.getElementById('hololensUrl');
+const cameraStartBtn=document.getElementById('liveStart');
+const cameraStopBtn=document.getElementById('stopCamera');
+const recordBtn=document.getElementById('recordBtn');
+function setCameraStatus(text){cameraStateEl.textContent=text;document.getElementById('cameraPermission').textContent=studioStream?'On':'Off'}
+async function refreshCameraDevices(){
+ if(!navigator.mediaDevices?.enumerateDevices)return;
+ try{const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');const chosen=cameraDevice.value;cameraDevice.replaceChildren();devices.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('Camera '+(i+1));cameraDevice.append(o)});if(chosen&&devices.some(d=>d.deviceId===chosen))cameraDevice.value=chosen;if(!devices.length){const o=document.createElement('option');o.value='';o.textContent='No camera found';cameraDevice.append(o)}}catch{}
+}
+async function stopStudio(){
+ if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();
+ if(studioStream)studioStream.getTracks().forEach(t=>t.stop());
+ studioStream=null;const old=document.getElementById('studioVideo');if(old)old.remove();
+ const stage=document.getElementById('livePreview');stage.innerHTML='<span class="live-label"><i></i> LOCAL PREVIEW</span><div class="camera-symbol">◉</div><div class="camera-copy"><b>Your camera, your call.</b><span>Choose a source and start a private preview.</span></div>';
+ cameraStartBtn.disabled=false;cameraStopBtn.disabled=true;recordBtn.disabled=true;document.getElementById('enrollFace').disabled=true;
+ document.getElementById('recordState').textContent='NOT RECORDING';document.getElementById('recordPermission').textContent='Off';setCameraStatus('CAMERA OFF');
+}
+async function startStudio(){
+ await stopStudio();
+ try{
+  const source=cameraSource.value;
+  if(source==='webcam'){
+   const id=cameraDevice.value;
+   studioStream=await navigator.mediaDevices.getUserMedia({audio:false,video:id?{deviceId:{exact:id},width:{ideal:1920},height:{ideal:1080}}:{width:{ideal:1920},height:{ideal:1080}}});
+  }else{
+   const raw=hololensUrl.value.trim();if(!raw)throw new Error('Enter the HoloLens stream URL first.');
+   const url=new URL(raw);if(!['https:','http:'].includes(url.protocol))throw new Error('Use an HTTP or HTTPS stream URL.');
+   if(location.protocol==='https:'&&url.protocol==='http:')throw new Error('An HTTPS page cannot load an insecure HTTP stream. Use an HTTPS stream or a local secure bridge.');
+   studioStream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+   throw new Error('Direct HoloLens network streams need a browser-compatible WebRTC or CORS-enabled HTTPS bridge. The selected camera is currently a local camera fallback.');
+  }
+  const stage=document.getElementById('livePreview');stage.innerHTML='<span class="live-label"><i></i> LOCAL PREVIEW</span>';
+  studioVideo=document.createElement('video');studioVideo.id='studioVideo';studioVideo.className='camera-stage-video';studioVideo.autoplay=true;studioVideo.muted=true;studioVideo.playsInline=true;studioVideo.srcObject=studioStream;stage.append(studioVideo);await studioVideo.play();
+  cameraStartBtn.disabled=true;cameraStopBtn.disabled=false;recordBtn.disabled=false;document.getElementById('enrollFace').disabled=false;setCameraStatus('CAMERA LIVE');document.getElementById('cameraPrivacy').textContent='Live video stays in this browser';toast('Local camera preview started.');
+  await refreshCameraDevices();
+ }catch(e){if(studioStream){studioStream.getTracks().forEach(t=>t.stop());studioStream=null}setCameraStatus('CAMERA UNAVAILABLE');toast(e.message||'Could not start camera. Check browser permissions.')}
+}
+cameraSource.addEventListener('change',()=>{const hol=cameraSource.value==='hololens';cameraDevice.hidden=hol;hololensUrl.hidden=!hol;stopStudio()});
+cameraStartBtn.addEventListener('click',startStudio);cameraStopBtn.addEventListener('click',stopStudio);
+recordBtn.addEventListener('click',()=>{
+ if(!studioStream)return;
+ if(!mediaRecorder||mediaRecorder.state==='inactive'){
+  const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mime){toast('This browser does not support local web recording.');return}
+  recordedChunks=[];mediaRecorder=new MediaRecorder(studioStream,{mimeType:mime});
+  mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};
+  mediaRecorder.onstop=()=>{const blob=new Blob(recordedChunks,{type:mime});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='frame-camera-test-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);document.getElementById('recordState').textContent='SAVED LOCALLY';document.getElementById('recordPermission').textContent='Off';recordBtn.textContent='Start recording';toast('Recording downloaded to your device. It was not uploaded.')};
+  mediaRecorder.start();recordBtn.textContent='Stop & save';document.getElementById('recordState').textContent='RECORDING';document.getElementById('recordPermission').textContent='On';
+ }else{mediaRecorder.stop();recordBtn.disabled=true}
+});
+document.getElementById('enrollFace').addEventListener('click',()=>{const label=document.getElementById('faceLabel').value.trim();if(!label){toast('Add a test participant label first.');return}document.getElementById('enrollStatus').textContent='Face enrollment is not connected in this GitHub Pages build yet. No biometric data was stored.';toast('Enrollment module is not enabled in this preview.')});
+document.getElementById('cameraHelp').addEventListener('click',()=>ask('Privacy in the camera studio','Camera access starts only after you press Start. Recording creates a downloadable file on this device. No footage is automatically uploaded. Do not record anyone without their informed permission.','Understood'));
+window.addEventListener('beforeunload',()=>{if(studioStream)studioStream.getTracks().forEach(t=>t.stop())});
+refreshCameraDevices();
+
 const records=[['Sunday afternoon','Yesterday · Shared'],['A slow morning','2 days ago · Shared'],['Out for a walk','4 days ago · Private'],['Coffee with friends','Last week · Private'],['Weekend market','Last week · Shared'],['Golden hour','2 weeks ago · Shared']];const rg=document.getElementById('recordGrid');function drawRecords(filter=''){rg.innerHTML='';records.filter(r=>r[0].toLowerCase().includes(filter)).forEach((r,i)=>{const el=document.createElement('article');el.className='feed-card';el.innerHTML='<div class="feed-art">'+['☀','☕','🌿','✦','⌂','🌇'][i]+'</div><div class="feed-info"><b>'+r[0]+'</b><p>'+r[1]+'</p></div>';rg.append(el)})}drawRecords();document.getElementById('recordSearch').addEventListener('input',e=>drawRecords(e.target.value.toLowerCase()));
 document.querySelectorAll('.consentAction').forEach((b,i)=>b.onclick=()=>ask('Review consent request',i?'Jamie Chen appears in “City walk”. Choose whether this clip can be shared.':'Morgan Lee appears in “Sunday afternoon”. Choose whether this clip can be shared.','Approve',()=>{b.closest('.consent-row').remove();toast('Demo response recorded. No real request was sent.')}));document.getElementById('invite').onclick=()=>ask('Invite someone','In the full app, invitations are sent through your connected account. This static demo does not send invitations.','Okay');
 window.addEventListener('beforeunload',()=>stream?.getTracks().forEach(t=>t.stop()));
