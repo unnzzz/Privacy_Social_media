@@ -47,6 +47,17 @@ jobs:
               if (!(await item.evaluate(el => el.classList.contains('active')))) throw new Error('Navigation failed for ' + await item.innerText());
             }
             console.log('NAV_ITEMS_CLICKED=' + navCount);
+            const email = 'arc-smoke-' + process.env.GITHUB_RUN_ID + '@example.com';
+            await page.locator('#welcomeGetStarted').click();
+            await page.locator('#welcomeName').fill('ARC Smoke Test');
+            await page.locator('#welcomeEmail').fill(email);
+            await page.locator('#welcomePassword').fill('ArcSmokeTest-2026!');
+            await page.locator('#welcomePrivate').check();
+            await page.locator('#welcomeAuthSubmit').click();
+            await page.waitForFunction(() => document.querySelector('.app')?.classList.contains('workspace-open'), null, {timeout:30000}).catch(()=>{});
+            console.log('SIGNUP_WORKSPACE_OPEN=' + await page.locator('.app.workspace-open').count());
+            console.log('AUTH_STATUS=' + await page.locator('#authStatus').innerText().catch(()=> 'missing'));
+            console.log('PROFILE_NAME=' + await page.locator('#profileName').innerText().catch(()=> 'missing'));
             console.log('JS_ERRORS=' + JSON.stringify(errors));
             const health = await page.request.get('https://privacy-social-backend.onrender.com/health', {timeout:90000});
             console.log('BACKEND_HEALTH_STATUS=' + health.status());
