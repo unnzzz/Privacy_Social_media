@@ -624,8 +624,10 @@ def api_recording_media(recording_id):
     is_approved_shared = item.is_shared and item.consent_status == "approved"
     if not is_owner and not is_approved_shared:
         return jsonify({"error": "This recording is private until all required people approve."}), 403
+    safe_name = secure_filename(item.filename)
     user_dir = Path(app.config["RECORDINGS_DIR"]) / str(item.user_id)
-    return send_from_directory(user_dir, secure_filename(item.filename), as_attachment=False, conditional=True)
+    media_dir = user_dir if (user_dir / safe_name).is_file() else Path(app.config["RECORDINGS_DIR"])
+    return send_from_directory(media_dir, safe_name, as_attachment=False, conditional=True)
 
 
 @app.get("/api/recordings")
