@@ -11,6 +11,10 @@ def _database_url():
         url = "sqlite:///app.db"
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
+    # SQLAlchemy 2.1 defaults postgresql:// to psycopg (v3). This project
+    # installs psycopg2-binary, so select that driver explicitly.
+    if url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
     return url
 
 
