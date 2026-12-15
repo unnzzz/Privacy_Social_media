@@ -1,23 +1,364 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Live Stream</h2>
-<img src="{{ url_for('video_feed') }}" alt="Live Stream" style="max-width:100%;">
-<form style="margin-bottom:1rem;">
-  <label>
-    <input type="radio" name="src"
-    onchange="location.href='{{ url_for('set_source', src='webcam') }}'"
-          {% if session.get('video_source','webcam')=='webcam' %}checked{% endif %}>
-    Webcam
-  </label>
-  <label style="margin-left:1rem;">
-    <input type="radio" name="src"
-    onchange="location.href='{{ url_for('set_source', src='hololens') }}'"
-          {% if session.get('video_source')=='hololens' %}checked{% endif %}>
-    HoloLens
-  </label>
-</form>
-<div style="margin-top:20px;">
-  <a href="{{ url_for('start_recording') }}"><button type="button">Start Recording</button></a>
-  <a href="{{ url_for('stop_recording') }}"><button type="button">Stop Recording</button></a>
+<style>
+.camera-shell{max-width:1120px;margin:24px auto;padding:0 16px;color:#17211d}
+.camera-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.camera-header h1{margin:0 0 6px;font-size:clamp(25px,4vw,36px)}
+.camera-muted{color:#68756d;font-size:14px;line-height:1.5}
+.camera-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:18px;margin-top:20px}
+.camera-panel{background:#fff;border:1px solid #e1e8e1;border-radius:18px;padding:18px;box-shadow:0 12px 34px #18231b0a}
+.camera-stage{position:relative;background:#101914;border-radius:14px;overflow:hidden;min-height:260px;aspect-ratio:16/9;display:grid;place-items:center}
+.camera-stage video,.camera-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.camera-stage canvas{pointer-events:none}
+.camera-empty{color:#d7e2d9;text-align:center;padding:24px;z-index:1}
+.camera-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.camera-controls button,.camera-panel button{border:0;border-radius:10px;padding:10px 14px;background:#18271f;color:#fff;font-weight:650;cursor:pointer}
+.camera-controls button.secondary,.camera-panel button.secondary{background:#edf3e9;color:#23372a}
+.camera-controls button:disabled{opacity:.45;cursor:not-allowed}
+.camera-panel label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px}
+.camera-panel input,.camera-panel select{width:100%;padding:10px;border:1px solid #dce5dc;border-radius:10px;background:#fff;color:#17211d}
+.camera-status{padding:10px 12px;background:#f0f5ec;border-radius:10px;margin-top:12px;font-size:13px;color:#3e583f}
+.camera-warning{padding:12px;border:1px solid #f0dfb5;background:#fff9e9;border-radius:12px;color:#6c5425;font-size:12px;line-height:1.5;margin-top:14px}
+.camera-list{display:grid;gap:8px;margin-top:12px}
+.camera-person{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 10px;background:#f5f7f3;border-radius:10px;font-size:12px}
+.camera-person button{padding:6px 9px;font-size:11px}
+.camera-tag{display:inline-block;background:#eaf3df;color:#3d5b30;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:700}
+@media(max-width:800px){.camera-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="camera-shell">
+  <div class="camera-header">
+    <div>
+      <h1>Camera lab</h1>
+      <div class="camera-muted">Local face detection and matching for webcam and HoloLens camera tests.</div>
+    </div>
+    <span class="camera-tag">Processing stays in this browser</span>
+  </div>
+
+  <div class="camera-warning">
+    <strong>Prototype safety:</strong> Face descriptors are stored only in this browser's local storage. They are not uploaded to Flask. A match is only a local test signal; it does not verify identity or grant permission to record, publish, or share. All detected faces should remain blurred unless a separate trusted consent check is completed.
+  </div>
+
+  <div class="camera-grid">
+    <section class="camera-panel">
+      <div class="camera-stage" id="camera-stage">
+        <video id="camera-video" autoplay muted playsinline></video>
+        <canvas id="camera-overlay"></canvas>
+        <div class="camera-empty" id="camera-empty">Choose a camera source and press Start camera.</div>
+      </div>
+      <div class="camera-controls">
+        <button id="start-camera">Start camera</button>
+        <button id="stop-camera" class="secondary" disabled>Stop</button>
+        <button id="refresh-cameras" class="secondary">Refresh devices</button>
+      </div>
+      <div class="camera-status" id="camera-status" role="status" aria-live="polite">AI model is not loaded yet.</div>
+
+      <label for="camera-source">Camera source</label>
+      <select id="camera-source">
+        <option value="webcam">Webcam / connected camera</option>
+        <option value="hololens">HoloLens network stream</option>
+      </select>
+
+      <div id="device-picker">
+        <label for="camera-device">Available camera</label>
+        <select id="camera-device"><option value="">Default camera</option></select>
+      </div>
+      <div id="hololens-picker" hidden>
+        <label for="hololens-url">HoloLens stream URL</label>
+        <input id="hololens-url" type="url" placeholder="https://HoloLens-address/api/holographic/stream/live.mp4">
+        <p class="camera-muted">The stream must be reachable from this browser. HTTPS pages cannot read an insecure HTTP stream, and the HoloLens endpoint must permit browser access (CORS) for local frame analysis.</p>
+      </div>
+    </section>
+
+    <aside class="camera-panel">
+      <h3 style="margin:0 0 5px">Local face enrollment</h3>
+      <p class="camera-muted">Capture a few clear views of a consenting test participant. Use a descriptive label, not sensitive personal details.</p>
+      <label for="face-label">Test label</label>
+      <input id="face-label" maxlength="60" placeholder="e.g. Test participant A">
+      <div class="camera-controls">
+        <button id="enroll-face" class="secondary" disabled>Enroll current face</button>
+      </div>
+      <div class="camera-status" id="match-status">No local match yet.</div>
+      <h3 style="margin:20px 0 5px">This browser's test gallery</h3>
+      <div class="camera-list" id="face-gallery"></div>
+      <div class="camera-controls">
+        <button id="clear-gallery" class="secondary">Clear local gallery</button>
+        <button id="request-consent" disabled>Log consent request</button>
+      </div>
+      <p class="camera-muted" style="margin-top:12px">“Log consent request” records a test event in Flask for audit/debugging only. It does not create a valid consent grant or share a recording.</p>
+    </aside>
+  </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/dist/human.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const video = $('camera-video');
+  const overlay = $('camera-overlay');
+  const ctx = overlay.getContext('2d');
+  const status = $('camera-status');
+  const matchStatus = $('match-status');
+  const sourceSelect = $('camera-source');
+  const devicePicker = $('device-picker');
+  const hololensPicker = $('hololens-picker');
+  const galleryKey = 'privacy-social-local-face-gallery-v1';
+  let human = null;
+  let stream = null;
+  let animation = null;
+  let running = false;
+  let lastEventAt = 0;
+  let currentMatch = null;
+  let lastDetectionAt = 0;
+  let gallery = loadGallery();
+
+  function loadGallery() {
+    try {
+      const value = JSON.parse(localStorage.getItem(galleryKey) || '[]');
+      return Array.isArray(value) ? value.filter(x => x && typeof x.label === 'string' && Array.isArray(x.embedding)) : [];
+    } catch { return []; }
+  }
+  function saveGallery() {
+    localStorage.setItem(galleryKey, JSON.stringify(gallery));
+    renderGallery();
+  }
+  function renderGallery() {
+    const host = $('face-gallery');
+    host.replaceChildren();
+    if (!gallery.length) {
+      const p = document.createElement('p');
+      p.className = 'camera-muted';
+      p.textContent = 'No enrolled test faces in this browser.';
+      host.appendChild(p);
+      return;
+    }
+    gallery.forEach((item, index) => {
+      const row = document.createElement('div');
+      row.className = 'camera-person';
+      const name = document.createElement('span');
+      name.textContent = item.label;
+      const remove = document.createElement('button');
+      remove.className = 'secondary';
+      remove.textContent = 'Remove';
+      remove.addEventListener('click', () => { gallery.splice(index, 1); saveGallery(); });
+      row.append(name, remove);
+      host.appendChild(row);
+    });
+  }
+  function setStatus(message) { status.textContent = message; }
+  function setMatch(message, match = null) {
+    matchStatus.textContent = message;
+    currentMatch = match;
+    $('request-consent').disabled = !match;
+  }
+  async function initHuman() {
+    if (human) return;
+    if (!window.Human) throw new Error('Face-processing library did not load. Check your internet connection or CDN access.');
+    human = new Human.Human({
+      backend: 'webgl',
+      modelBasePath: 'https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/models/',
+      cacheModels: true,
+      face: {
+        enabled: true,
+        detector: { maxDetected: 8, minConfidence: 0.35 },
+        mesh: { enabled: false },
+        description: { enabled: true, minConfidence: 0.2 }
+      },
+      body: { enabled: false },
+      hand: { enabled: false },
+      object: { enabled: false },
+      gesture: { enabled: false }
+    });
+    setStatus('Loading browser face models… first load may take a minute.');
+    await human.load();
+    await human.warmup();
+    setStatus('Face models ready. Processing runs locally in this browser.');
+  }
+  async function refreshDevices() {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const cameras = devices.filter(x => x.kind === 'videoinput');
+    const select = $('camera-device');
+    const selected = select.value;
+    select.replaceChildren();
+    cameras.forEach((cam, i) => {
+      const option = document.createElement('option');
+      option.value = cam.deviceId;
+      option.textContent = cam.label || ('Camera ' + (i + 1));
+      select.appendChild(option);
+    });
+    if (selected && cameras.some(x => x.deviceId === selected)) select.value = selected;
+    if (!cameras.length) {
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = 'No camera devices found yet';
+      select.appendChild(option);
+    }
+  }
+  function stopCamera() {
+    running = false;
+    if (animation) cancelAnimationFrame(animation);
+    animation = null;
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    stream = null;
+    video.pause();
+    video.srcObject = null;
+    video.removeAttribute('src');
+    video.load();
+    ctx.clearRect(0, 0, overlay.width, overlay.height);
+    $('camera-empty').hidden = false;
+    $('start-camera').disabled = false;
+    $('stop-camera').disabled = true;
+    $('enroll-face').disabled = true;
+    setMatch('Camera stopped. No active match.', null);
+    setStatus('Camera stopped.');
+  }
+  async function startCamera() {
+    stopCamera();
+    try {
+      await initHuman();
+      if (sourceSelect.value === 'webcam') {
+        const deviceId = $('camera-device').value;
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } } : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+        video.srcObject = stream;
+      } else {
+        const url = $('hololens-url').value.trim();
+        if (!url) throw new Error('Enter the HoloLens camera stream URL first.');
+        const parsed = new URL(url);
+        if (!['https:', 'http:'].includes(parsed.protocol)) throw new Error('Use an HTTP or HTTPS stream URL.');
+        if (location.protocol === 'https:' && parsed.protocol === 'http:') throw new Error('This app is HTTPS, so the browser blocks insecure HTTP HoloLens streams. Use a trusted HTTPS stream or a local HTTPS bridge.');
+        video.crossOrigin = 'anonymous';
+        video.src = url;
+        video.load();
+      }
+      await video.play();
+      $('camera-empty').hidden = true;
+      $('start-camera').disabled = true;
+      $('stop-camera').disabled = false;
+      $('enroll-face').disabled = false;
+      await refreshDevices();
+      running = true;
+      setStatus(sourceSelect.value === 'webcam' ? 'Webcam active. Face analysis is running locally.' : 'HoloLens stream active. Checking browser frame access…');
+      loop();
+    } catch (error) {
+      stopCamera();
+      setStatus('Camera could not start: ' + (error?.message || String(error)));
+    }
+  }
+  function drawFaces(faces, width, height) {
+    overlay.width = width;
+    overlay.height = height;
+    ctx.clearRect(0, 0, width, height);
+    faces.forEach(face => {
+      if (!face.box || face.box.length < 4) return;
+      const [x, y, w, h] = face.box;
+      ctx.lineWidth = Math.max(2, width / 500);
+      ctx.strokeStyle = '#c8f169';
+      ctx.fillStyle = '#c8f169';
+      ctx.strokeRect(x, y, w, h);
+      const label = face._localMatch ? face._localMatch : 'Unknown — blur';
+      ctx.font = '600 15px sans-serif';
+      const textWidth = ctx.measureText(label).width + 14;
+      ctx.fillRect(x, Math.max(0, y - 27), textWidth, 25);
+      ctx.fillStyle = '#17251e';
+      ctx.fillText(label, x + 7, Math.max(17, y - 9));
+    });
+  }
+  async function loop() {
+    if (!running) return;
+    if (video.readyState >= 2 && Date.now() - lastDetectionAt > 250) {
+      lastDetectionAt = Date.now();
+      try {
+        const result = await human.detect(video);
+        const faces = result.face || [];
+        const width = video.videoWidth || overlay.clientWidth;
+        const height = video.videoHeight || overlay.clientHeight;
+        let matched = null;
+        for (const face of faces) {
+          face._localMatch = null;
+          if (!face.embedding || !gallery.length) continue;
+          const descriptors = gallery.map(x => x.embedding);
+          const best = human.match.find(face.embedding, descriptors);
+          if (best && best.index >= 0 && best.similarity >= 0.62) {
+            face._localMatch = gallery[best.index].label + ' · possible match';
+            matched = { label: gallery[best.index].label, confidence: best.similarity };
+          }
+        }
+        drawFaces(faces, width, height);
+        if (matched) {
+          setMatch('Possible local match: ' + matched.label + ' (' + Math.round(matched.confidence * 100) + '%). This is not verified identity.', matched);
+          if (Date.now() - lastEventAt > 15000) {
+            lastEventAt = Date.now();
+            sendEvent('potential_match', matched).catch(() => {});
+          }
+        } else if (faces.length) {
+          setMatch('Face detected, but no enrolled local match. Treat as unknown and blur.', null);
+        } else {
+          setMatch('No face currently detected.', null);
+        }
+      } catch (error) {
+        setStatus('Frame analysis error: ' + (error?.message || String(error)));
+      }
+    }
+    animation = requestAnimationFrame(loop);
+  }
+  async function sendEvent(eventType, match) {
+    const response = await fetch('{{ url_for("camera_test_events") }}', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event_type: eventType,
+        source: sourceSelect.value,
+        label: match?.label || '',
+        confidence: match?.confidence ?? null
+      })
+    });
+    if (!response.ok) throw new Error('Flask could not save the test event (' + response.status + ').');
+    return response.json();
+  }
+  $('start-camera').addEventListener('click', startCamera);
+  $('stop-camera').addEventListener('click', stopCamera);
+  $('refresh-cameras').addEventListener('click', refreshDevices);
+  sourceSelect.addEventListener('change', () => {
+    const isHololens = sourceSelect.value === 'hololens';
+    devicePicker.hidden = isHololens;
+    hololensPicker.hidden = !isHololens;
+    stopCamera();
+  });
+  $('enroll-face').addEventListener('click', async () => {
+    const label = $('face-label').value.trim();
+    if (!label) { setStatus('Enter a test label before enrolling.'); return; }
+    if (!human || video.readyState < 2) { setStatus('Start a camera before enrolling.'); return; }
+    try {
+      const result = await human.detect(video);
+      const face = (result.face || []).find(x => x.embedding && x.embedding.length);
+      if (!face) { setStatus('No usable face descriptor found. Face the camera and try again.'); return; }
+      gallery.push({ label, embedding: Array.from(face.embedding), createdAt: new Date().toISOString() });
+      saveGallery();
+      setStatus('Enrolled "' + label + '" locally in this browser. The descriptor was not uploaded.');
+    } catch (error) { setStatus('Enrollment failed: ' + (error?.message || String(error))); }
+  });
+  $('clear-gallery').addEventListener('click', () => {
+    if (!confirm('Delete all locally stored face descriptors from this browser?')) return;
+    gallery = [];
+    saveGallery();
+    setMatch('Local gallery cleared.', null);
+  });
+  $('request-consent').addEventListener('click', async () => {
+    if (!currentMatch) return;
+    try {
+      await sendEvent('consent_requested', currentMatch);
+      setStatus('Test consent-request event sent to Flask. This is an audit event only; no recording was shared.');
+    } catch (error) { setStatus(error.message); }
+  });
+  window.addEventListener('beforeunload', stopCamera);
+  renderGallery();
+  refreshDevices().catch(() => {});
+  initHuman().catch(error => setStatus('Could not load face models: ' + (error?.message || String(error))));
+})();
+</script>
 {% endblock %}
