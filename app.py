@@ -564,7 +564,7 @@ def user_faces(filename):
 @app.route('/my_faces')
 @login_required
 def my_faces():
-    user_folder = os.path.join(app.root_path, 'known_faces', current_user.email)
+    user_folder = os.path.join(str(app.config['KNOWN_FACES_DIR']), current_user.email)
     if os.path.exists(user_folder):
         photos = [f for f in os.listdir(user_folder) if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
     else:
