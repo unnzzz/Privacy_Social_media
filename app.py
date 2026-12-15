@@ -1,7 +1,7 @@
-from flask import Flask, render_template, redirect, url_for, request, flash, Response, abort, session, g
+from flask import Flask, render_template, redirect, url_for, request, flash, Response, abort, session, g, jsonify
 from config import Config
 from pathlib import Path
-from models import db, User, FriendRequest, Recording , ConsentRequest
+from models import db, User, FriendRequest, Recording, ConsentRequest, CameraTestEvent
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 import os
@@ -449,6 +449,45 @@ def set_source(src):
     set_video_source(src)
     flash(f"Video source switched to {src.title()}.")
     return redirect(url_for('live'))
+
+@app.post('/api/camera-test-events')
+@login_required
+def camera_test_events():
+    """Store non-biometric test events; never accept or persist face embeddings."""
+    payload = request.get_json(silent=True) or {}
+    event_type = payload.get("event_type")
+    source = payload.get("source")
+    label = (payload.get("label") or "").strip()
+    confidence = payload.get("confidence")
+
+    if event_type not in ("potential_match", "consent_requested", "unknown_face"):
+        return jsonify({"error": "Unsupported event type."}), 400
+    if source not in ("webcam", "hololens"):
+        return jsonify({"error": "Unsupported camera source."}), 400
+    if len(label) > 120:
+        return jsonify({"error": "Label is too long."}), 400
+    try:
+        confidence = float(confidence) if confidence is not None else None
+    except (TypeError, ValueError):
+        return jsonify({"error": "Invalid confidence value."}), 400
+    if confidence is not None and not 0 <= confidence <= 1:
+        return jsonify({"error": "Confidence must be between 0 and 1."}), 400
+
+    event = CameraTestEvent(
+        user_id=current_user.id,
+        event_type=event_type,
+        source=source,
+        label=label or None,
+        confidence=confidence
+    )
+    db.session.add(event)
+    db.session.commit()
+    return jsonify({
+        "status": "recorded",
+        "event_id": event.id,
+        "notice": "Test event logged only; this does not grant consent or authorize sharing."
+    }), 201
+
 
 @app.route('/live')
 @login_required
