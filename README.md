@@ -40,3 +40,17 @@ Configure secrets and service URLs as environment variables; do not commit crede
 
 The current repository has historically included local data files and face/recording assets. The Pages workflow intentionally excludes them from the published website, but files committed to a public Git repository remain publicly accessible in the repository history. Review the repository contents and remove any personal or sensitive data from Git history if it was not intended to be public. Deleting a file in a new commit does not erase earlier copies from Git history.
 
+
+
+## $0 hosting profile (prototype only)
+
+The Render Blueprint in this branch now targets a **Free** web service and does not provision paid Render Postgres, Redis, workers, or a persistent disk. Before deploying, provide `DATABASE_URL` for a free external PostgreSQL project in the Render dashboard. A free Supabase or Neon database can be used for a prototype.
+
+**Important limitations at $0:**
+- Render Free web services sleep after 15 minutes idle and local files are erased on restart/redeploy.
+- Render Free Postgres expires after 30 days, so it is intentionally not provisioned by this Blueprint.
+- Supabase Free includes limited database/storage capacity and may pause inactive projects.
+- This repository's current application still writes face enrollment images and video recordings to local folders, and imports heavyweight face-recognition / PyTorch dependencies at startup. It is **not safe or reliable to deploy real biometric data or recordings on this free profile**.
+- The current server-side camera capture, global face-recognition gallery, and process-global recording state still require redesign. The $0 profile is for smoke tests and non-sensitive demo data only; it is not a production biometric service.
+
+Do not upload real face images, face encodings, private recordings, or other sensitive personal data to the prototype. For a real launch, implement private object storage with per-user authorization, user-scoped recognition, browser-to-server capture, and persistent compute/storage. Those requirements cannot responsibly be met by this free-only configuration.
