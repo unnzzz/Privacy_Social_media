@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+instance/
+known_faces/
+static/recordings/
+static/uploads/
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store

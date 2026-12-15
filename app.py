@@ -49,13 +49,21 @@ def load_user(user_id):
 def unauthorized_callback():
     return redirect(url_for('login'))
 
-first_request = True
-@app.before_request
-def initialize_once():
-    global first_request
-    if first_request:
-        db.create_all()
-        first_request = False
+# Ensure persistent media directories exist on every container start.
+app.config["DATA_DIR"].mkdir(parents=True, exist_ok=True)
+app.config["KNOWN_FACES_DIR"].mkdir(parents=True, exist_ok=True)
+app.config["RECORDINGS_DIR"].mkdir(parents=True, exist_ok=True)
+
+# Preserve legacy template URLs while storing recordings on the persistent disk.
+static_recordings = os.path.join(app.root_path, "static", "recordings")
+if not os.path.exists(static_recordings):
+    try:
+        os.symlink(str(app.config["RECORDINGS_DIR"]), static_recordings)
+    except OSError:
+        pass
+
+with app.app_context():
+    db.create_all()
 from datetime import datetime
 import pytz
 
@@ -107,7 +115,7 @@ def signup():
             return redirect(url_for('signup'))
         
         # Create a user-specific folder.
-        upload_folder = os.path.join(app.root_path, 'known_faces', email)
+        upload_folder = os.path.join(str(app.config['KNOWN_FACES_DIR']), email)
         if not os.path.exists(upload_folder):
             os.makedirs(upload_folder)
         
@@ -140,7 +148,7 @@ def signup():
             name=name,
             email=email,
             password_hash=generate_password_hash(password),
-            reference_media=os.path.join('known_faces', email),
+            reference_media=os.path.join(str(app.config['KNOWN_FACES_DIR']), email),
             face_encoding=all_encodings,
             is_public_account=is_public
         )
@@ -216,7 +224,7 @@ def start_recording():
     global recording, recorder
     if not recording:
         # ensure output folder exists
-        recordings_folder = os.path.join(app.root_path, 'static', 'recordings')
+        recordings_folder = str(app.config['RECORDINGS_DIR'])
         os.makedirs(recordings_folder, exist_ok=True)
 
         # use AVI + MJPG so ffmpeg can read it later
@@ -321,10 +329,16 @@ def stop_recording():
 import subprocess, io, struct, numpy as np
 
 def open_holo_stream():
-    HL_USER = "unnati"
-    HL_PWD  = "unnati5"
-    HL_IP   = "10.154.27.75"
-    url = (f"http://{HL_USER}:{HL_PWD}@{HL_IP}"
+    # Credentials and the device address must be configured as Render secrets.
+    HL_USER = app.config.get("HOLOLENS_USERNAME")
+    HL_PWD = app.config.get("HOLOLENS_PASSWORD")
+    HL_HOST = app.config.get("HOLOLENS_HOST")
+    if not all((HL_USER, HL_PWD, HL_HOST)):
+        raise RuntimeError(
+            "HoloLens streaming is not configured. Set HOLOLENS_HOST, "
+            "HOLOLENS_USERNAME, and HOLOLENS_PASSWORD in the environment."
+        )
+    url = (f"http://{HL_USER}:{HL_PWD}@{HL_HOST}"
            "/api/holographic/stream/live.mp4?pv=true&loopback=true")
     cmd = [
         "ffmpeg", "-nostdin", "-loglevel", "error",  # or "fatal"
@@ -544,13 +558,13 @@ from flask import send_from_directory
 @login_required
 def user_faces(filename):
     # Build the full path to the user's folder.
-    user_folder = os.path.join(app.root_path, 'known_faces', current_user.email)
+    user_folder = os.path.join(str(app.config['KNOWN_FACES_DIR']), current_user.email)
     return send_from_directory(user_folder, filename)
 
 @app.route('/my_faces')
 @login_required
 def my_faces():
-    user_folder = os.path.join(app.root_path, 'known_faces', current_user.email)
+    user_folder = os.path.join(str(app.config['KNOWN_FACES_DIR']), current_user.email)
     if os.path.exists(user_folder):
         photos = [f for f in os.listdir(user_folder) if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
     else:
@@ -575,7 +589,7 @@ def share_recording(rec_id):
     print("🔍 Friend encodings keys:", list(friend_encs.keys()))
 
     # 3) Path to the video
-    path = os.path.join(app.root_path, 'static', 'recordings', rec.filename)
+    path = os.path.join(str(app.config['RECORDINGS_DIR']), rec.filename)
     print("🔍 Recording path:", path)
 
     # 4) Run detection
@@ -724,5 +738,15 @@ def feed():
 
 
 
+@app.get("/health")
+def health():
+    """Lightweight Render health-check endpoint."""
+    return {"status": "ok"}, 200
+
+
 if __name__ == '__main__':
-    app.run(host='127.0.0.1', port=8000, debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", "8000")),
+        debug=app.config.get("ENVIRONMENT") == "development",
+    )

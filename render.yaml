@@ -1,0 +1,21 @@
+# Zero-cost prototype profile. No persistent disk, paid database, or worker.
+# Set DATABASE_URL to a free external PostgreSQL connection string (for example,
+# a Supabase or Neon project) in the Render dashboard before deploying.
+services:
+  - type: web
+    name: privacy-social-backend
+    runtime: docker
+    plan: free
+    region: ohio
+    healthCheckPath: /health
+    dockerfilePath: ./Dockerfile
+    autoDeploy: false
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATA_DIR
+        value: /tmp/privacy-social
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
