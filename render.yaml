@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: privacy-social-backend
+    runtime: docker
+    plan: starter
+    region: ohio
+    healthCheckPath: /health
+    dockerfilePath: ./Dockerfile
+    autoDeploy: false
+    disk:
+      name: privacy-social-data
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: privacy-social-db
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          name: privacy-social-redis
+          type: keyvalue
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          name: privacy-social-redis
+          type: keyvalue
+          property: connectionString
+  - type: keyvalue
+    name: privacy-social-redis
+    plan: starter
+    maxmemoryPolicy: noeviction
+
+databases:
+  - name: privacy-social-db
+    plan: basic-256mb
+    region: ohio
