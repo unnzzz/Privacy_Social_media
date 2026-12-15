@@ -1,0 +1,27 @@
+name: Backend syntax check
+on:
+  push:
+    branches: [main, render-backend-setup]
+    paths:
+      - "app.py"
+      - "config.py"
+      - "models.py"
+      - "face_processing.py"
+      - ".github/workflows/backend-syntax.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app.py"
+      - "config.py"
+      - "models.py"
+      - "face_processing.py"
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile backend modules
+        run: python -m py_compile app.py config.py models.py face_processing.py
