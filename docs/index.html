@@ -11,6 +11,63 @@
 @media(max-width:950px){.app{grid-template-columns:210px 1fr}.grid-main{grid-template-columns:1fr}.feed-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:680px){.app{display:block}.sidebar{height:auto;position:relative;padding:14px 16px;display:block}.brand{padding:0}.nav{display:flex;overflow:auto;margin-top:13px}.nav button{white-space:nowrap;padding:9px 11px;font-size:11px}.nav .ico{display:none}.eyebrow,.privacy-note,.user{display:none}.main{padding:24px 17px 45px}.topbar{margin-bottom:25px}.heading{align-items:flex-start;gap:14px;flex-direction:column}.stats{gap:8px}.stat{padding:14px}.stat strong{font-size:22px}.stat-top{font-size:9px}.stat small{font-size:9px}.feed-grid{grid-template-columns:1fr}.feed-art{height:120px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* --- FRAME MOTION SYSTEM / visual polish pass --- */
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-spring:cubic-bezier(.2,.85,.25,1.25);--glow:0 0 0 1px #b9e85b22,0 18px 55px #18231b10}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 84% 5%,#e8f0dc 0,transparent 30%),radial-gradient(ellipse at 8% 72%,#edf0e7 0,transparent 35%),var(--bg)}
+.sidebar{isolation:isolate;overflow:hidden}
+.sidebar:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 0 0,#c8f16918,transparent 36%),linear-gradient(155deg,#172820,#101a15 80%)}
+.brand-mark{box-shadow:0 0 0 5px #c8f16915,0 8px 24px #c8f16920;transition:transform .5s var(--ease-spring)}
+.brand:hover .brand-mark{transform:rotate(-9deg) scale(1.08)}
+.nav button{position:relative;overflow:hidden}
+.nav button:before{content:"";position:absolute;left:0;top:20%;height:60%;width:3px;border-radius:0 4px 4px 0;background:var(--lime);transform:scaleY(0);transition:transform .25s var(--ease-out)}
+.nav button.active:before{transform:scaleY(1)}
+.nav button:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent,#ffffff12,transparent);transform:translateX(-130%);transition:transform .55s}
+.nav button:hover:after{transform:translateX(130%)}
+.main{position:relative;isolation:isolate}
+.main:before{content:"";position:fixed;z-index:-1;pointer-events:none;width:390px;height:390px;border-radius:50%;right:-180px;top:12%;background:#c8f16912;filter:blur(55px)}
+.topbar{animation:topbar-in .7s var(--ease-out) both}
+@keyframes topbar-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.page.active{animation:page-enter .58s var(--ease-out) both}
+@keyframes page-enter{from{opacity:0;transform:translateY(18px) scale(.992);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.page.active .heading{animation:rise-in .65s .04s var(--ease-out) both}
+.page.active .stat{animation:rise-in .6s calc(.08s + var(--i,0)*.07s) var(--ease-out) both}
+.page.active .panel{animation:rise-in .65s calc(.12s + var(--i,0)*.08s) var(--ease-out) both}
+@keyframes rise-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.stat,.panel,.feed-card{transition:transform .38s var(--ease-out),box-shadow .38s var(--ease-out),border-color .3s}
+.stat:hover,.feed-card:hover{transform:translateY(-6px) scale(1.012);box-shadow:var(--glow);border-color:#d5e4c4}
+.panel:hover{border-color:#dce8d2;box-shadow:0 22px 65px #18231b10}
+.live-card{background:radial-gradient(circle at 50% 45%,#344c3b 0,#1a2a21 48%,#121c17 100%)}
+.live-card:before,.live-card:after{animation:orbit 24s linear infinite}
+.live-card:after{animation-direction:reverse;animation-duration:34s}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.camera-symbol{box-shadow:0 0 0 12px #ffffff08,0 0 55px #c8f16920;animation:camera-pulse 3.2s ease-in-out infinite}
+@keyframes camera-pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 12px #ffffff08,0 0 40px #c8f16914}50%{transform:scale(1.055);box-shadow:0 0 0 19px #ffffff05,0 0 65px #c8f1692b}}
+.btn{position:relative;overflow:hidden;transition:transform .28s var(--ease-spring),box-shadow .28s,border-color .25s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.nav button:focus-visible,.icon-btn:focus-visible{outline:3px solid #a6d84e;outline-offset:3px}
+.btn.primary:hover{box-shadow:0 10px 28px #17251e35}
+.btn.lime:hover{box-shadow:0 10px 28px #a9d64a55}
+.icon-btn{transition:transform .25s var(--ease-spring),background .25s,border-color .25s}
+.icon-btn:hover{transform:translateY(-2px) rotate(5deg);background:#f4f8ed;border-color:#d4e6c0}
+.pill{box-shadow:inset 0 0 0 1px #d8e8c7}
+.modal-backdrop{opacity:0;transition:opacity .25s;pointer-events:none}
+.modal-backdrop.open{opacity:1;pointer-events:auto}
+.modal{transform:translateY(18px) scale(.97);transition:transform .35s var(--ease-spring)}
+.modal-backdrop.open .modal{transform:none}
+.toast{backdrop-filter:blur(14px);box-shadow:0 12px 35px #0002}
+.feed-art{position:relative;overflow:hidden}
+.feed-art:after{content:"";position:absolute;inset:-60%;background:linear-gradient(110deg,transparent 42%,#ffffff55 50%,transparent 58%);transform:translateX(-70%) rotate(12deg);transition:transform .8s}
+.feed-card:hover .feed-art:after{transform:translateX(70%) rotate(12deg)}
+.heading h1{letter-spacing:-1.6px}
+.heading h1:after{content:"";display:block;width:42px;height:3px;border-radius:4px;background:var(--lime);margin-top:10px;transform-origin:left;animation:underline-in .7s .25s var(--ease-out) both}
+@keyframes underline-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.search{transition:border-color .25s,box-shadow .25s,transform .25s}
+.search:focus{transform:translateY(-1px)}
+@media(max-width:680px){.sidebar:before{background:linear-gradient(120deg,#172820,#101a15)}.nav button.active:before{display:none}.main:before{width:230px;height:230px;right:-130px}}
+@media(prefers-reduced-motion:reduce){.camera-symbol,.live-card:before,.live-card:after{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -66,4 +123,21 @@ document.getElementById('recordBtn').onclick=()=>{recording=!recording;document.
 const records=[['Sunday afternoon','Yesterday · Shared'],['A slow morning','2 days ago · Shared'],['Out for a walk','4 days ago · Private'],['Coffee with friends','Last week · Private'],['Weekend market','Last week · Shared'],['Golden hour','2 weeks ago · Shared']];const rg=document.getElementById('recordGrid');function drawRecords(filter=''){rg.innerHTML='';records.filter(r=>r[0].toLowerCase().includes(filter)).forEach((r,i)=>{const el=document.createElement('article');el.className='feed-card';el.innerHTML='<div class="feed-art">'+['☀','☕','🌿','✦','⌂','🌇'][i]+'</div><div class="feed-info"><b>'+r[0]+'</b><p>'+r[1]+'</p></div>';rg.append(el)})}drawRecords();document.getElementById('recordSearch').addEventListener('input',e=>drawRecords(e.target.value.toLowerCase()));
 document.querySelectorAll('.consentAction').forEach((b,i)=>b.onclick=()=>ask('Review consent request',i?'Jamie Chen appears in “City walk”. Choose whether this clip can be shared.':'Morgan Lee appears in “Sunday afternoon”. Choose whether this clip can be shared.','Approve',()=>{b.closest('.consent-row').remove();toast('Demo response recorded. No real request was sent.')}));document.getElementById('invite').onclick=()=>ask('Invite someone','In the full app, invitations are sent through your connected account. This static demo does not send invitations.','Okay');
 window.addEventListener('beforeunload',()=>stream?.getTracks().forEach(t=>t.stop()));
+
+/* Interaction polish: staggered entrances, hover depth, keyboard shortcuts. */
+document.querySelectorAll('.stat').forEach((el,i)=>el.style.setProperty('--i',i));
+document.querySelectorAll('.panel').forEach((el,i)=>el.style.setProperty('--i',i));
+document.querySelectorAll('.feed-card').forEach(card=>{
+  card.addEventListener('pointermove',e=>{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform='perspective(800px) rotateX('+(-y*2.4)+'deg) rotateY('+(x*2.4)+'deg) translateY(-4px)';
+  });
+  card.addEventListener('pointerleave',()=>card.style.transform='');
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')modal.classList.remove('open');
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ask('Quick navigation','Choose a section from the left navigation.','Got it');}
+});
+
 </script></body></html>
