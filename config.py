@@ -11,6 +11,9 @@ def _database_url():
         url = "sqlite:///app.db"
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
+    # This image installs psycopg2-binary (v2), not psycopg (v3).
+    if url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
     return url
 
 
