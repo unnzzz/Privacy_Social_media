@@ -540,6 +540,60 @@ def api_friends():
     return jsonify({"friends": [{"id": friend.id, "name": friend.name, "email": friend.email} for friend in friends]})
 
 
+
+@app.get("/api/friend-requests")
+@api_token_required
+def api_friend_requests():
+    user = g.api_user
+    incoming = FriendRequest.query.filter_by(receiver_id=user.id, status="pending").all()
+    outgoing = FriendRequest.query.filter_by(sender_id=user.id, status="pending").all()
+    return jsonify({
+        "incoming": [{"id": item.id, "name": item.sender.name, "email": item.sender.email} for item in incoming],
+        "outgoing": [{"id": item.id, "name": item.receiver.name, "email": item.receiver.email} for item in outgoing]
+    })
+
+
+@app.post("/api/friend-requests")
+@api_token_required
+def api_send_friend_request():
+    payload = request.get_json(silent=True) or {}
+    email = (payload.get("email") or "").strip().lower()
+    target = User.query.filter_by(email=email).first()
+    user = g.api_user
+    if not target or target.id == user.id:
+        return jsonify({"error": "Enter the email of an existing different Frame user."}), 400
+    if target in user.get_friends():
+        return jsonify({"error": "You are already connected."}), 409
+    existing = FriendRequest.query.filter(
+        FriendRequest.status == "pending",
+        ((FriendRequest.sender_id == user.id) & (FriendRequest.receiver_id == target.id)) |
+        ((FriendRequest.sender_id == target.id) & (FriendRequest.receiver_id == user.id))
+    ).first()
+    if existing:
+        return jsonify({"error": "A pending request already exists between these accounts."}), 409
+    item = FriendRequest(sender_id=user.id, receiver_id=target.id, status="pending")
+    db.session.add(item)
+    db.session.commit()
+    return jsonify({"status": "pending", "request_id": item.id}), 201
+
+
+@app.post("/api/friend-requests/<int:request_id>/respond")
+@api_token_required
+def api_respond_friend_request(request_id):
+    payload = request.get_json(silent=True) or {}
+    decision = payload.get("decision")
+    if decision not in ("accepted", "rejected"):
+        return jsonify({"error": "Decision must be accepted or rejected."}), 400
+    item = FriendRequest.query.get_or_404(request_id)
+    if item.receiver_id != g.api_user.id:
+        return jsonify({"error": "Only the recipient can respond."}), 403
+    if item.status != "pending":
+        return jsonify({"error": "This request has already been answered."}), 409
+    item.status = decision
+    db.session.commit()
+    return jsonify({"status": item.status})
+
+
 @app.get("/api/recordings")
 @api_token_required
 def api_recordings():
@@ -560,6 +614,33 @@ def api_feed():
         "owner": item.user.name if item.user else "Frame member",
         "timestamp": item.timestamp.isoformat() if item.timestamp else None
     } for item in items]})
+
+
+@app.post("/api/recordings/<int:recording_id>/request-consent")
+@api_token_required
+def api_request_recording_consent(recording_id):
+    payload = request.get_json(silent=True) or {}
+    recipient_ids = payload.get("recipient_ids") or []
+    recording_item = Recording.query.get_or_404(recording_id)
+    if recording_item.user_id != g.api_user.id:
+        return jsonify({"error": "Only the recording owner can request consent."}), 403
+    if not isinstance(recipient_ids, list) or not recipient_ids:
+        return jsonify({"error": "Choose at least one connected person."}), 400
+    friend_ids = {friend.id for friend in g.api_user.get_friends()}
+    if any(not isinstance(value, int) or value not in friend_ids for value in recipient_ids):
+        return jsonify({"error": "Consent can only be requested from accepted connections."}), 400
+    created = 0
+    for recipient_id in set(recipient_ids):
+        existing = ConsentRequest.query.filter_by(recording_id=recording_item.id, recipient_id=recipient_id).first()
+        if existing:
+            continue
+        db.session.add(ConsentRequest(recording_id=recording_item.id, requester_id=g.api_user.id, recipient_id=recipient_id, status="pending"))
+        created += 1
+    recording_item.is_shared = False
+    recording_item.consent_status = "pending"
+    db.session.commit()
+    return jsonify({"status": "pending", "requests_created": created}), 201
+
 
 @app.get("/api/consents")
 @api_token_required
