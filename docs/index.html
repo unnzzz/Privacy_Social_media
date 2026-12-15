@@ -415,6 +415,9 @@ button,.nav button,.foot-filter,.detail-actions button{font-family:'Instrument S
 <script>
 const API_DEFAULT='https://privacy-social-backend.onrender.com';
 let apiToken=sessionStorage.getItem('frame-api-token')||'',apiUser=null;
+const apiBaseInput=document.getElementById('apiBase');
+apiBaseInput.value=localStorage.getItem('frame-api-base')||API_DEFAULT;
+apiBaseInput.addEventListener('change',()=>localStorage.setItem('frame-api-base',apiBaseInput.value.trim().replace(/\/$/,'')));
 
 
 const welcome=document.getElementById('welcomeExperience'),appShell=document.querySelector('.app'),authScreen=document.getElementById('authScreen');
@@ -448,9 +451,7 @@ document.getElementById('modalCancel').onclick=()=>modal.classList.remove('open'
 document.getElementById('help').onclick=()=>ask('Privacy in ARC','Camera processing and face descriptors stay in this browser tab. The backend stores account data and consent decisions. A local face match is a hint only; it never proves identity or grants permission.','Understood');
 
 
-const apiBaseInput=document.getElementById('apiBase');
-apiBaseInput.value=localStorage.getItem('frame-api-base')||API_DEFAULT;
-apiBaseInput.addEventListener('change',()=>localStorage.setItem('frame-api-base',apiBaseInput.value.trim().replace(/\/$/,'')));
+
 function apiUrl(path){return apiBaseInput.value.trim().replace(/\/$/,'')+path}
 async function api(path,options={}){const headers=Object.assign({'Content-Type':'application/json'},options.headers||{});if(apiToken)headers.Authorization='Bearer '+apiToken;const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),20000);let response;try{response=await fetch(apiUrl(path),Object.assign({},options,{headers,signal:controller.signal}))}catch(error){if(error.name==='AbortError')throw new Error('ARC server did not respond within 20 seconds. The free Render service may be waking up; please try again.');if(error instanceof TypeError)throw new Error('Could not reach ARC. Check your internet connection and backend URL, then try again.');throw error}finally{clearTimeout(timeout)}let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||('Request failed ('+response.status+')'));return data}
 function setAuthUI(message){document.getElementById('authStatus').classList.remove('api-error');document.getElementById('accountSummary').textContent=apiUser?'Connected · '+apiUser.name:'Connect account';document.getElementById('authStatus').textContent=message|| (apiUser?'Signed in as '+apiUser.email:'Sign in to load your real workspace data.');document.getElementById('authLogout').hidden=!apiUser;document.getElementById('authLogin').hidden=!!apiUser;document.getElementById('authRegister').hidden=!!apiUser;document.getElementById('systemPill').textContent=apiUser?'● Backend connected':'● Local preview';document.querySelector('.user b').textContent=apiUser?apiUser.name:'Your workspace';document.querySelector('.user small').textContent=apiUser?apiUser.email:'Not signed in'}
