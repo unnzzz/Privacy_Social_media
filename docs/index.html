@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#172a4a"><meta name="description" content="ARC — consent-first image sharing and digital footprint awareness.">
-<title>ARC — Your image. Your agency.</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>ARC — Your image. Your agency.</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;450;500;550;600;650;700;750&display=swap" rel="stylesheet">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{--bg:#f5f6f2;--paper:#fff;--ink:#17211d;--muted:#77817a;--line:#e8ece6;--green:#c8f169;--deep:#17251e;--lime:#b9e85b;--red:#f16b63;--shadow:0 18px 50px #18231b0b}
@@ -335,6 +335,188 @@ button,.nav button,.foot-filter,.detail-actions button{font-family:'Instrument S
 @media(max-width:900px){.welcome-hero{grid-template-columns:1fr;gap:22px;margin-top:20px;padding-top:35px}.arc-hero-visual{min-height:370px;max-width:600px;justify-self:center}.arc-demo-grid{grid-template-columns:1fr}.arc-demo-video-frame,.arc-demo-video-frame video{max-height:390px}.arc-demo-head{align-items:start;flex-direction:column}.arc-demo-tag{white-space:normal}}
 @media(max-width:680px){.welcome-nav{height:66px}.welcome-nav>div{gap:5px}.welcome-nav>div>a:first-child{display:none}.welcome-nav .btn,.welcome-ctas .btn{padding:10px 11px;font-size:9px}.welcome-hero{padding:24px 18px 30px;margin-bottom:20px}.welcome-copy h1{font-size:clamp(37px,10vw,48px);line-height:1.03}.welcome-copy>p{font-size:13px}.arc-hero-visual{min-height:290px;transform:none;margin:0}.hero-video-wrap{height:190px}.hero-float-one{right:-3px;top:0}.hero-float-two{left:-4px;bottom:0}.hero-product{width:94%;padding:9px}.hero-product-foot{padding-top:9px}.hero-detection{font-size:6px}.welcome-proof{margin:0 15px 65px;display:grid;grid-template-columns:auto 1fr;gap:8px 12px}.welcome-how{margin-bottom:70px}.welcome-how h2{font-size:34px}.how-grid{grid-template-columns:1fr}.arc-demo{padding:0 15px;margin-bottom:75px}.arc-demo-head h2{font-size:35px}.arc-demo-head p{font-size:11px}.arc-demo-video-frame,.arc-demo-video-frame video{min-height:240px;height:240px}.arc-demo-console{padding:14px}.demo-face{transform:scale(.75);transform-origin:top left}.welcome-footer{padding:20px 15px}}
 @media(prefers-reduced-motion:reduce){.hero-orbit,.hero-scan,.demo-scanline{animation:none!important}.hero-product,.how-grid article,.demo-step{transition:none!important}}
+
+/* ARC PRODUCT DESIGN SYSTEM — restrained, editorial, blue */
+:root{
+ --bg:#f4f7fb;--paper:#fff;--ink:#172b46;--muted:#687b94;--line:#e2e9f2;
+ --deep:#1b3557;--navy:#172d4c;--blue:#547fb8;--blue-strong:#3f6fae;
+ --blue-pale:#edf3fa;--lime:#a9c8ff;--shadow:0 2px 10px rgba(25,49,79,.035);
+ --radius:12px;--ease:cubic-bezier(.2,.7,.2,1);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;font-size:14px;letter-spacing:-.01em;color:var(--ink);background:var(--bg)}
+h1,h2,h3,h4,b,strong,button,input,select,textarea{font-family:'Inter',sans-serif}
+.brand,.heading h1,.panel h3,.modal h2,.welcome-copy h1,.welcome-how h2,.welcome-why h2,.auth-card h2{font-family:'Inter',sans-serif;letter-spacing:-.045em}
+.app{grid-template-columns:236px minmax(0,1fr);background:var(--bg)}
+.sidebar{background:#172d4c;box-shadow:none;border:0;padding:26px 16px}
+.sidebar:before{display:none}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.05em;padding:0 12px 38px}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:#c7dcf8;color:#1a3558;box-shadow:none;font-size:15px}
+.eyebrow{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.11em;color:#8fa4c0;padding-bottom:10px}
+.nav{gap:3px}
+.nav button{font-size:12px;font-weight:500;letter-spacing:0;padding:10px 12px;border-radius:8px;color:#b9c7d9;transform:none!important}
+.nav button:before,.nav button:after{display:none}
+.nav button:hover{background:#ffffff0c;color:#fff}
+.nav button.active{background:#e5eef9;color:#1d3b61;box-shadow:none;font-weight:650}
+.nav button .ico{font-size:15px;opacity:.8}
+.privacy-note{background:#203b5f;border:1px solid #314d70;border-radius:10px;box-shadow:none;padding:14px}
+.privacy-note b{font-size:11px;font-weight:600}
+.privacy-note p{font-size:10px;line-height:1.6;color:#bdcadd}
+.user{border-color:#ffffff1a}
+.avatar{width:32px;height:32px;border-radius:8px;background:#dce8f7;color:#27486f}
+.main{max-width:1500px;padding:30px clamp(22px,4vw,56px) 60px}
+.topbar{margin-bottom:34px;animation:none;isolation:auto}
+.crumb{font-size:11px;color:#8090a5}
+.top-actions{gap:8px}
+.pill{background:#edf3fa;color:#55749a;border:1px solid #e0e8f2;box-shadow:none;border-radius:6px;font:10px 'DM Mono',monospace;letter-spacing:.02em;padding:7px 9px}
+.account-menu summary{border-radius:8px;font-size:11px}
+.account-pop{border-radius:12px;box-shadow:0 12px 35px #1833521a;backdrop-filter:none}
+.heading{margin-bottom:26px;align-items:flex-end}
+.heading h1{font-size:32px;line-height:1.15;font-weight:650;letter-spacing:-.055em;color:#192f4b;margin:0 0 8px}
+.heading h1:after{display:none}
+.heading p{font-size:13px;line-height:1.55;color:#74849a}
+.section-eyebrow,.welcome-kicker{font:10px 'DM Mono',monospace;letter-spacing:.08em;color:#6483aa}
+.btn{border-radius:8px;padding:10px 14px;font-size:11px;font-weight:600;letter-spacing:0;box-shadow:none!important;transform:none!important}
+.btn:before,.btn:after{display:none}
+.btn.primary{background:#23466f;color:#fff;border:1px solid #23466f}
+.btn.primary:hover{background:#19395f;border-color:#19395f}
+.btn.lime{background:#dce9f9;color:#24466e;border:1px solid #ccdcf0}
+.btn.lime:hover{background:#cfdef2}
+.btn.ghost{background:#fff;border:1px solid #dce5ef;color:#435c7a}
+.btn.ghost:hover{background:#f5f8fc;border-color:#c4d2e3}
+.btn:active{transform:translateY(1px)!important}
+.btn:focus-visible,.nav button:focus-visible,.icon-btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #6e96c7;outline-offset:2px}
+.icon-btn{width:36px;height:36px;border-radius:8px;box-shadow:none}
+.stats{gap:12px;margin-bottom:16px}
+.stat,.panel{border:1px solid #e2e9f1;border-radius:12px;background:#fff;box-shadow:0 1px 2px #203b5c06;backdrop-filter:none}
+.stat{padding:17px 18px}
+.stat:hover,.panel:hover,.feed-card:hover{transform:none!important;box-shadow:0 3px 12px #203b5c0b;border-color:#d5e0ed}
+.stat-top{font-size:11px;color:#72839a}
+.stat strong{font-size:25px;font-weight:650;letter-spacing:-.05em;color:#1d385b;margin:12px 0 3px}
+.stat small{font-size:10px;color:#8795a8}
+.stat-icon,.activity-icon{width:30px;height:30px;border-radius:8px;background:#eff4fa;color:#5b7da7}
+.grid-main{gap:14px;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr)}
+.panel{padding:19px;margin-bottom:14px}
+.panel h3{font-size:13px;font-weight:650;letter-spacing:-.025em;color:#243c5a}
+.panel-head{margin-bottom:15px}
+.muted{font-size:10px;color:#8190a4}
+.live-card{border-radius:10px;min-height:220px;box-shadow:none}
+.live-card:before,.live-card:after{animation:none!important}
+.camera-symbol{animation:none!important;box-shadow:none}
+.live-controls{gap:8px;margin-top:12px}
+.activity{gap:12px}
+.activity-row{gap:10px}
+.activity-icon{width:31px;height:31px}
+.activity-row b,.consent-row b{font-size:11px;font-weight:600}
+.activity-row small,.consent-row small{font-size:10px}
+.consent-row{padding:10px 0}
+.face{width:32px;height:32px;border-radius:8px}
+.status{border-radius:5px;font:9px 'DM Mono',monospace;padding:5px 7px}
+.feed-grid{gap:10px}
+.feed-card{border:1px solid #e2e9f1;border-radius:10px;box-shadow:none}
+.feed-card:hover{transform:translateY(-2px)!important}
+.feed-art{height:130px}
+.feed-info{padding:12px}
+.feed-info b{font-size:11px}
+.feed-info p{font-size:10px;line-height:1.5}
+.page,.page.active{animation:none;filter:none}
+.page.active .heading,.page.active .stat,.page.active .panel{animation:none}
+.stat,.panel,.feed-card,.nav button,.btn,.icon-btn{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.search,.camera-toolbar select,.camera-toolbar input,.enroll-input{font-family:'Inter',sans-serif;font-size:11px;border-radius:8px;background:#fff}
+.search:focus,.camera-toolbar select:focus,.camera-toolbar input:focus,.enroll-input:focus{border-color:#7b9dc7;box-shadow:0 0 0 2px #7197c322}
+.modal-backdrop{backdrop-filter:none}
+.modal{border-radius:14px;box-shadow:0 20px 60px #10243c33}
+.modal h2{font-size:20px;font-weight:650}
+.toast{border-radius:8px;font-size:11px}
+.footprint-banner{background:#1c385d;border-radius:12px;padding:24px 26px;box-shadow:none}
+.footprint-banner h2{font:650 24px 'Inter',sans-serif;letter-spacing:-.05em}
+.footprint-banner p{font-size:11px;color:#c4d2e4}
+.footprint-orbit{border-radius:50%;box-shadow:none}
+.footprint-stats{gap:10px}
+.footprint-stats article,.foot-result{border:1px solid #e2e9f1;border-radius:10px;box-shadow:none}
+.footprint-stats article{padding:14px}
+.footprint-stats b{font:650 23px 'Inter',sans-serif;letter-spacing:-.05em}
+.footprint-toolbar h3{font:650 13px 'Inter',sans-serif}
+.foot-filter{border-radius:7px;font:10px 'Inter',sans-serif}
+.foot-filter.active{background:#e9f0f9;color:#31577f}
+.footprint-layout{gap:12px}
+.foot-result{padding:14px}
+.foot-result h4{font:600 12px 'Inter',sans-serif}
+.foot-result>span{border-radius:5px}
+.source-track{border-radius:3px}
+.welcome-shell{background:#f5f7fa;color:#1c304a}
+.welcome-nav{max-width:1180px;height:72px;padding:0 30px;border-bottom:1px solid #e7ecf2}
+.welcome-brand,.auth-brand{font:700 18px 'Inter',sans-serif;letter-spacing:-.05em;color:#1c385d}
+.welcome-brand .brand-mark{display:inline-grid;vertical-align:middle;margin-right:7px}
+.welcome-nav>div{display:flex;align-items:center;gap:9px}
+.welcome-nav>div>a{font-size:11px;color:#73849a;text-decoration:none;margin-right:12px}
+.welcome-hero{max-width:1180px;min-height:470px;margin:30px auto 50px;padding:0 30px;gap:55px}
+.welcome-copy h1,.welcome-hero h1{font:650 clamp(39px,4.5vw,57px)/1.08 'Inter',sans-serif;letter-spacing:-.065em;color:#1b304b;margin:17px 0}
+.welcome-copy h1 em,.welcome-hero h1 em{font-style:normal;color:#527ba9}
+.welcome-copy>p,.welcome-hero>div>p{max-width:470px;font-size:14px;line-height:1.75;color:#6e8097}
+.welcome-trust{font:10px 'DM Mono',monospace;letter-spacing:.015em;color:#8593a5}
+.welcome-ctas{gap:8px}
+.hero-art{filter:none}
+.hero-product{border-radius:13px;box-shadow:0 18px 45px #1b36591c;transform:rotate(-2deg)}
+.hero-orbit{box-shadow:none;border-color:#d6e1ee}
+.hero-float{border:1px solid #e0e7f0;border-radius:9px;box-shadow:0 8px 22px #1c385d12;animation:none}
+.welcome-proof{max-width:1120px;border:1px solid #e2e9f1;border-radius:10px;background:#fff;box-shadow:none;padding:18px 22px;margin-bottom:68px;font-size:10px}
+.welcome-proof b{font:10px 'DM Mono',monospace;color:#557ba7;letter-spacing:.06em}
+.welcome-how,.welcome-why{max-width:1120px;margin-bottom:72px}
+.welcome-how h2,.welcome-why h2{font:650 32px/1.18 'Inter',sans-serif;letter-spacing:-.055em;color:#1b304b}
+.how-grid{gap:10px;margin-top:22px}
+.how-grid article{border:1px solid #e2e9f1;border-radius:10px;background:#fff;padding:20px;box-shadow:none}
+.how-grid article>b{font:10px 'DM Mono',monospace;color:#6484ac}
+.how-grid h3{font:600 14px 'Inter',sans-serif;letter-spacing:-.025em;color:#294363}
+.how-grid p,.welcome-why p{font-size:11px;line-height:1.7;color:#74859b}
+.welcome-why{background:#eaf0f7;border-radius:12px;padding:30px;gap:35px}
+.welcome-footer{max-width:1120px;border-color:#e0e7ef;padding:20px 0;font:10px 'Inter',sans-serif;color:#8290a2}
+.arc-demo{max-width:1120px;margin:0 auto 70px;padding:0 25px}
+.arc-demo-head h2{font:650 32px 'Inter',sans-serif;letter-spacing:-.055em;color:#1b304b}
+.arc-demo-head p{font-size:12px;color:#74859b;line-height:1.7}
+.arc-demo-tag,.demo-console-top,.demo-video-credit{font:9px 'DM Mono',monospace;letter-spacing:.04em}
+.arc-demo-video-frame,.arc-demo-console{border-radius:12px;box-shadow:none}
+.arc-demo-console{border:1px solid #e0e8f1;background:#fff}
+.demo-step{border-radius:8px;transition:background .16s ease,border-color .16s ease}
+.demo-step:hover{transform:none}
+.demo-step.active{background:#edf3fa}
+.demo-step i{font:10px 'DM Mono',monospace}
+.demo-explainer h3{font:650 18px 'Inter',sans-serif;letter-spacing:-.04em}
+.demo-explainer p{font-size:11px;line-height:1.7;color:#71839b}
+.auth-screen{backdrop-filter:none}
+.auth-card{border-radius:14px;box-shadow:0 20px 60px #10243c33}
+.auth-card h2{font-size:21px;letter-spacing:-.045em}
+.auth-card form label{font-size:10px}
+.auth-card input:not([type=checkbox]){border-radius:8px;font:12px 'Inter',sans-serif}
+.auth-switch{border-radius:8px}
+.auth-switch button{font:11px 'Inter',sans-serif;border-radius:6px}
+.appearance-dialog{border-radius:14px;box-shadow:0 20px 60px #10243c2b}
+.detail-action-title{font:600 12px 'Inter',sans-serif}
+.detail-actions button{border-radius:8px;font:11px 'Inter',sans-serif}
+.detail-eyebrow,.detail-facts small,.detail-preview small{font:9px 'DM Mono',monospace;letter-spacing:.05em}
+@media(max-width:1100px){.app{grid-template-columns:215px minmax(0,1fr)}}
+@media(max-width:680px){
+ .sidebar{padding:13px 14px}
+ .brand{font-size:17px;padding:0}
+ .nav button{font-size:10px;padding:9px 10px}
+ .main{padding:20px 14px 42px}
+ .heading h1{font-size:27px}
+ .stats{grid-template-columns:1fr}
+ .welcome-nav{padding:0 16px}
+ .welcome-hero{padding:0 18px;margin:28px auto 40px;grid-template-columns:1fr;gap:8px}
+ .welcome-hero h1{font-size:40px}
+ .welcome-proof{margin:0 16px 55px}
+ .welcome-how,.welcome-why{padding-left:17px;padding-right:17px}
+ .welcome-how h2,.welcome-why h2,.arc-demo-head h2{font-size:27px}
+ .how-grid{grid-template-columns:1fr}
+ .welcome-why{margin-left:15px;margin-right:15px;padding:20px;grid-template-columns:1fr}
+ .welcome-footer{margin:0 17px;gap:10px;flex-wrap:wrap}
+ .arc-demo{padding:0 16px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -345,7 +527,7 @@ button,.nav button,.foot-filter,.detail-actions button{font-family:'Instrument S
  </div><div class="hero-float hero-float-one"><span>◎</span><div><b>Face detected</b><small>Local processing</small></div></div><div class="hero-float hero-float-two"><span>✓</span><div><b>Consent first</b><small>Sharing stays locked</small></div></div></div></div><section class="arc-demo" id="arcDemo"><div class="arc-demo-head"><div><span class="section-eyebrow">THE ARC EXPERIENCE / INTERACTIVE WALKTHROUGH</span><h2>See consent in action.</h2><p>Real-world street footage, with an illustrative ARC privacy workflow layered on top. Move through each step to see what the product is designed to do.</p></div><span class="arc-demo-tag">CONCEPT DEMO · SAMPLE FOOTAGE</span></div>
 <div class="arc-demo-grid"><div class="arc-demo-player"><div class="arc-demo-video-frame"><video id="arcDemoVideo" controls muted playsinline preload="metadata"><source src="https://upload.wikimedia.org/wikipedia/commons/d/d2/People_waiting_to_cross_the_street.webm" type="video/webm">Your browser does not support WebM video.</video><div class="demo-face demo-face-one"><span>FACE 01</span></div><div class="demo-face demo-face-two"><span>FACE 02</span></div><div class="demo-face demo-face-three"><span>FACE 03</span></div><div class="demo-scanline"></div><div class="demo-video-label" id="demoVideoLabel"><i></i> CAMERA INPUT · SAMPLE FOOTAGE</div></div><div class="demo-video-credit">Footage: Amada44 / Wikimedia Commons · CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/File:People_waiting_to_cross_the_street.webm" target="_blank" rel="noreferrer">View source & licence ↗</a></div></div>
 <div class="arc-demo-console"><div class="demo-console-top"><span>ARC / PRIVACY PIPELINE</span><span id="demoStepCount">01 — 04</span></div><div class="demo-steps" role="tablist" aria-label="Demo steps"><button class="demo-step active" data-demo-step="0"><i>01</i><span><b>Capture</b><small>Camera input</small></span><em>→</em></button><button class="demo-step" data-demo-step="1"><i>02</i><span><b>Detect & blur</b><small>Protect every face</small></span><em>→</em></button><button class="demo-step" data-demo-step="2"><i>03</i><span><b>Request consent</b><small>Ask before sharing</small></span><em>→</em></button><button class="demo-step" data-demo-step="3"><i>04</i><span><b>Share safely</b><small>Respect each decision</small></span><em>✓</em></button></div><div class="demo-explainer"><span class="section-eyebrow" id="demoEyebrow">STEP 01 / CAPTURE</span><h3 id="demoTitle">A camera sees the scene.</h3><p id="demoDescription">ARC receives a camera stream. Nothing is shared just because a camera is running.</p><div class="demo-consent-card" id="demoConsentCard" hidden><div class="demo-consent-avatar">A</div><div><b>Alex wants to share this recording</b><small>You're visible in this clip. Allow your face to appear?</small></div><div class="demo-consent-actions"><button id="demoApprove">Approve</button><button id="demoDecline">Decline</button></div><small class="demo-choice" id="demoChoice">Your decision is required before sharing.</small></div><div class="demo-share-state" id="demoShareState" hidden><span class="demo-share-icon">✓</span><div><b id="demoShareTitle">Consent recorded</b><small id="demoShareCopy">Only approved faces can be shown.</small></div></div><div class="demo-console-actions"><button class="btn ghost" id="demoPrev" disabled>← Back</button><button class="btn primary" id="demoNext">Next step →</button></div></div></div></div>
-<div class="arc-demo-disclaimer"><b>Prototype note</b> Face boxes and blur masks in this public walkthrough are illustrative overlays, not live face tracking. The sample clip is third-party footage and is not a recording of ARC users. The working camera studio uses the browser camera and local face processing; see the app for the live test flow.</div></section><div class="welcome-proof"><b>DISCOVER</b><span>Understand where your image appears.</span><b>DECIDE</b><span>Choose how and where it can be shared.</span><b>STAY AWARE</b><span>Keep an eye on your digital footprint.</span></div><section class="welcome-how" id="howARCWorks"><span class="section-eyebrow">A SIMPLE FLOW</span><h2>From first scan to informed action.</h2><div class="how-grid"><article><b>01 · Discover</b><h3>Find your image footprint</h3><p>See illustrative matches across social platforms, websites and the wider web.</p></article><article><b>02 · Understand</b><h3>Review the context</h3><p>Understand the source, context, date and visibility of each appearance.</p></article><article><b>03 · Take action</b><h3>Stay in control</h3><p>Save a source, track a concern, manage consent and keep a record of actions.</p></article></div></section><section class="welcome-why"><div><span class="section-eyebrow">WHY ARC</span><h2>Your online presence is bigger than your profile.</h2><p>Images can travel beyond the places where they were first shared. ARC imagines one place to see, understand and manage the appearances associated with your image.</p></div><div><b>VISIBILITY</b><p>Bring scattered appearances into one view.</p><b>CONTEXT</b><p>Understand where an image was found.</p><b>AGENCY</b><p>Keep consent and follow-up actions close at hand.</p></div></section><footer class="welcome-footer">frame <span>Thoughtful technology. More control over your image.</span><a href="arc-launch.html" style="color:inherit">Watch the product film ↗</a><span>© ARC · Concept experience</span></footer><div class="auth-screen" id="authScreen"><div class="auth-backdrop" id="authBackdrop"></div><div class="auth-card"><button class="auth-close" id="authClose">×</button><div class="auth-brand">A / ARC</div><div class="auth-switch"><button class="active" data-auth-mode="signup">Create account</button><button data-auth-mode="login">Sign in</button></div><span class="section-eyebrow">WELCOME TO ARC</span><h2 id="authHeading">A little more control starts here.</h2><p id="authSubheading">Create your account to set up your personal workspace.</p><form id="welcomeAuthForm"><label id="welcomeNameWrap">Your name<input id="welcomeName" placeholder="Your name"></label><label>Email address<input id="welcomeEmail" type="email" required placeholder="you@example.com"></label><label>Password<input id="welcomePassword" type="password" minlength="8" required placeholder="At least 8 characters"></label><label class="welcome-private"><input id="welcomePrivate" type="checkbox"> Keep my account private</label><button class="btn primary" id="welcomeAuthSubmit">Create my account →</button><p id="welcomeAuthMessage" data-mode="signup">Your account details are sent securely to the ARC backend.</p></form><button class="btn ghost auth-demo" id="authDemo">Explore the concept without an account</button></div></div></section><div class="app">
+<div class="arc-demo-disclaimer"><b>Prototype note</b> Face boxes and blur masks in this public walkthrough are illustrative overlays, not live face tracking. The sample clip is third-party footage and is not a recording of ARC users. The working camera studio uses the browser camera and local face processing; see the app for the live test flow.</div></section><div class="welcome-proof"><b>DISCOVER</b><span>Understand where your image appears.</span><b>DECIDE</b><span>Choose how and where it can be shared.</span><b>STAY AWARE</b><span>Keep an eye on your digital footprint.</span></div><section class="welcome-how" id="howARCWorks"><span class="section-eyebrow">A SIMPLE FLOW</span><h2>From first scan to informed action.</h2><div class="how-grid"><article><b>01 · Discover</b><h3>Find your image footprint</h3><p>See illustrative matches across social platforms, websites and the wider web.</p></article><article><b>02 · Understand</b><h3>Review the context</h3><p>Understand the source, context, date and visibility of each appearance.</p></article><article><b>03 · Take action</b><h3>Stay in control</h3><p>Save a source, track a concern, manage consent and keep a record of actions.</p></article></div></section><section class="welcome-why"><div><span class="section-eyebrow">WHY ARC</span><h2>Your online presence is bigger than your profile.</h2><p>Images can travel beyond the places where they were first shared. ARC imagines one place to see, understand and manage the appearances associated with your image.</p></div><div><b>VISIBILITY</b><p>Bring scattered appearances into one view.</p><b>CONTEXT</b><p>Understand where an image was found.</p><b>AGENCY</b><p>Keep consent and follow-up actions close at hand.</p></div></section><footer class="welcome-footer"><strong>ARC</strong><span>Thoughtful technology. More control over your image.</span><a href="arc-launch.html" style="color:inherit">Watch the product film ↗</a><span>© ARC · Concept experience</span></footer><div class="auth-screen" id="authScreen"><div class="auth-backdrop" id="authBackdrop"></div><div class="auth-card"><button class="auth-close" id="authClose">×</button><div class="auth-brand">A / ARC</div><div class="auth-switch"><button class="active" data-auth-mode="signup">Create account</button><button data-auth-mode="login">Sign in</button></div><span class="section-eyebrow">WELCOME TO ARC</span><h2 id="authHeading">A little more control starts here.</h2><p id="authSubheading">Create your account to set up your personal workspace.</p><form id="welcomeAuthForm"><label id="welcomeNameWrap">Your name<input id="welcomeName" placeholder="Your name"></label><label>Email address<input id="welcomeEmail" type="email" required placeholder="you@example.com"></label><label>Password<input id="welcomePassword" type="password" minlength="8" required placeholder="At least 8 characters"></label><label class="welcome-private"><input id="welcomePrivate" type="checkbox"> Keep my account private</label><button class="btn primary" id="welcomeAuthSubmit">Create my account →</button><p id="welcomeAuthMessage" data-mode="signup">Your account details are sent securely to the ARC backend.</p></form><button class="btn ghost auth-demo" id="authDemo">Explore the concept without an account</button></div></div></section><div class="app">
 <aside class="sidebar">
 <div class="brand"><span class="brand-mark">A</span> ARC</div>
 <div class="eyebrow">WORKSPACE</div>
