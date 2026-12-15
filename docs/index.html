@@ -415,6 +415,7 @@ button,.nav button,.foot-filter,.detail-actions button{font-family:'Instrument S
 <script>
 const API_DEFAULT='https://privacy-social-backend.onrender.com';
 let apiToken=sessionStorage.getItem('frame-api-token')||'',apiUser=null;
+const toastEl=document.getElementById('toast');
 const apiBaseInput=document.getElementById('apiBase');
 apiBaseInput.value=localStorage.getItem('frame-api-base')||API_DEFAULT;
 apiBaseInput.addEventListener('change',()=>localStorage.setItem('frame-api-base',apiBaseInput.value.trim().replace(/\/$/,'')));
@@ -445,7 +446,7 @@ document.getElementById('reviewQueueBtn').onclick=()=>{document.querySelector('[
 const pages=[...document.querySelectorAll('.page')],nav=[...document.querySelectorAll('[data-page]')];
 function go(name){pages.forEach(p=>p.classList.toggle('active',p.id==='page-'+name));nav.forEach(n=>n.classList.toggle('active',n.dataset.page===name));document.getElementById('crumb').textContent=({overview:'Overview',live:'Camera studio',recordings:'Recordings',feed:'Shared feed',consent:'Consent',people:'People'})[name]||name;window.scrollTo({top:0,behavior:'smooth'})}
 nav.forEach(n=>n.addEventListener('click',()=>go(n.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-const toastEl=document.getElementById('toast');function toast(s){toastEl.textContent=s;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),3000)}
+function toast(s){toastEl.textContent=s;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),3000)}
 const modal=document.getElementById('modal');function ask(title,body,confirm,callback){document.getElementById('modalTitle').textContent=title;document.getElementById('modalText').textContent=body;document.getElementById('modalConfirm').textContent=confirm;modal.classList.add('open');document.getElementById('modalConfirm').onclick=()=>{modal.classList.remove('open');callback?.()}}
 document.getElementById('modalCancel').onclick=()=>modal.classList.remove('open');modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
 document.getElementById('help').onclick=()=>ask('Privacy in ARC','Camera processing and face descriptors stay in this browser tab. The backend stores account data and consent decisions. A local face match is a hint only; it never proves identity or grants permission.','Understood');
