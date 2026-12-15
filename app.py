@@ -550,6 +550,17 @@ def api_recordings():
     } for item in items]})
 
 
+
+@app.get("/api/feed")
+@api_token_required
+def api_feed():
+    items = Recording.query.filter_by(is_shared=True, consent_status="approved").order_by(Recording.timestamp.desc()).limit(100).all()
+    return jsonify({"feed": [{
+        "id": item.id, "filename": item.filename,
+        "owner": item.user.name if item.user else "Frame member",
+        "timestamp": item.timestamp.isoformat() if item.timestamp else None
+    } for item in items]})
+
 @app.get("/api/consents")
 @api_token_required
 def api_consents():
