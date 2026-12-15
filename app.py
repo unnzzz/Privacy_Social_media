@@ -321,10 +321,16 @@ def stop_recording():
 import subprocess, io, struct, numpy as np
 
 def open_holo_stream():
-    HL_USER = "unnati"
-    HL_PWD  = "unnati5"
-    HL_IP   = "10.154.27.75"
-    url = (f"http://{HL_USER}:{HL_PWD}@{HL_IP}"
+    # Credentials and the device address must be configured as Render secrets.
+    HL_USER = app.config.get("HOLOLENS_USERNAME")
+    HL_PWD = app.config.get("HOLOLENS_PASSWORD")
+    HL_HOST = app.config.get("HOLOLENS_HOST")
+    if not all((HL_USER, HL_PWD, HL_HOST)):
+        raise RuntimeError(
+            "HoloLens streaming is not configured. Set HOLOLENS_HOST, "
+            "HOLOLENS_USERNAME, and HOLOLENS_PASSWORD in the environment."
+        )
+    url = (f"http://{HL_USER}:{HL_PWD}@{HL_HOST}"
            "/api/holographic/stream/live.mp4?pv=true&loopback=true")
     cmd = [
         "ffmpeg", "-nostdin", "-loglevel", "error",  # or "fatal"
@@ -724,5 +730,15 @@ def feed():
 
 
 
+@app.get("/health")
+def health():
+    """Lightweight Render health-check endpoint."""
+    return {"status": "ok"}, 200
+
+
 if __name__ == '__main__':
-    app.run(host='127.0.0.1', port=8000, debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", "8000")),
+        debug=app.config.get("ENVIRONMENT") == "development",
+    )
