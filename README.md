@@ -54,3 +54,10 @@ The Render Blueprint in this branch now targets a **Free** web service and does 
 - The current server-side camera capture, global face-recognition gallery, and process-global recording state still require redesign. The $0 profile is for smoke tests and non-sensitive demo data only; it is not a production biometric service.
 
 Do not upload real face images, face encodings, private recordings, or other sensitive personal data to the prototype. For a real launch, implement private object storage with per-user authorization, user-scoped recognition, browser-to-server capture, and persistent compute/storage. Those requirements cannot responsibly be met by this free-only configuration.
+
+
+### Free-tier lightweight face-processing mode
+
+The Render free deployment branch removes PyTorch, CUDA, dlib, and face-recognition packages that caused the Docker build to exceed 8 GB of memory. It uses OpenCV's CPU Haar cascade to blur detected faces only. It does **not** identify people, match enrolled identities, or determine consent. All detected faces are blurred as a conservative prototype behavior.
+
+The free service uses ephemeral `/tmp` media paths. Do not store private recordings or biometric reference images there. The existing camera capture still expects a server-attached camera/device and needs browser upload/streaming redesign before this can be a real hosted recording workflow.
