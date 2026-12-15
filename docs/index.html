@@ -413,6 +413,9 @@ button,.nav button,.foot-filter,.detail-actions button{font-family:'Instrument S
 <div class="modal-backdrop" id="modal"><div class="modal"><h2 id="modalTitle">A little check-in</h2><p id="modalText">Review this request before continuing.</p><div class="modal-actions"><button class="btn ghost" id="modalCancel">Cancel</button><button class="btn primary" id="modalConfirm">Continue</button></div></div></div><div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/dist/human.js"></script>
 <script>
+const API_DEFAULT='https://privacy-social-backend.onrender.com';
+let apiToken=sessionStorage.getItem('frame-api-token')||'',apiUser=null;
+
 
 const welcome=document.getElementById('welcomeExperience'),appShell=document.querySelector('.app'),authScreen=document.getElementById('authScreen');
 function showWorkspace(){welcome.style.display='none';appShell.classList.add('workspace-open');window.scrollTo({top:0,behavior:'instant'})}
@@ -444,8 +447,7 @@ const modal=document.getElementById('modal');function ask(title,body,confirm,cal
 document.getElementById('modalCancel').onclick=()=>modal.classList.remove('open');modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
 document.getElementById('help').onclick=()=>ask('Privacy in ARC','Camera processing and face descriptors stay in this browser tab. The backend stores account data and consent decisions. A local face match is a hint only; it never proves identity or grants permission.','Understood');
 
-const API_DEFAULT='https://privacy-social-backend.onrender.com';
-let apiToken=sessionStorage.getItem('frame-api-token')||'',apiUser=null;
+
 const apiBaseInput=document.getElementById('apiBase');
 apiBaseInput.value=localStorage.getItem('frame-api-base')||API_DEFAULT;
 apiBaseInput.addEventListener('change',()=>localStorage.setItem('frame-api-base',apiBaseInput.value.trim().replace(/\/$/,'')));
