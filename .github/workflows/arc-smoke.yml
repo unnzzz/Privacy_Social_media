@@ -47,6 +47,7 @@ jobs:
               if (!(await item.evaluate(el => el.classList.contains('active')))) throw new Error('Navigation failed for ' + await item.innerText());
             }
             console.log('NAV_ITEMS_CLICKED=' + navCount);
+            await page.reload({waitUntil:'networkidle'});
             const email = 'arc-smoke-' + process.env.GITHUB_RUN_ID + '@example.com';
             await page.locator('#welcomeGetStarted').click();
             await page.locator('#welcomeName').fill('ARC Smoke Test');
