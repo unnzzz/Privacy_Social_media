@@ -231,7 +231,7 @@ async function stopStudio(){
 async function startStudio(){
  await stopStudio();
  try{
-  const source=cameraSource.value;
+  const source=cameraSource.value;let remoteUrl=null;
   if(source==='webcam'){
    const id=cameraDevice.value;
    studioStream=await navigator.mediaDevices.getUserMedia({audio:false,video:id?{deviceId:{exact:id},width:{ideal:1920},height:{ideal:1080}}:{width:{ideal:1920},height:{ideal:1080}}});
@@ -239,13 +239,18 @@ async function startStudio(){
    const raw=hololensUrl.value.trim();if(!raw)throw new Error('Enter the HoloLens stream URL first.');
    const url=new URL(raw);if(!['https:','http:'].includes(url.protocol))throw new Error('Use an HTTP or HTTPS stream URL.');
    if(location.protocol==='https:'&&url.protocol==='http:')throw new Error('An HTTPS page cannot load an insecure HTTP stream. Use an HTTPS stream or a local secure bridge.');
-   studioStream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
-   throw new Error('Direct HoloLens network streams need a browser-compatible WebRTC or CORS-enabled HTTPS bridge. The selected camera is currently a local camera fallback.');
+   remoteUrl=url.href;
   }
   const stage=document.getElementById('livePreview');stage.innerHTML='<span class="live-label"><i></i> LOCAL PREVIEW</span>';
-  studioVideo=document.createElement('video');studioVideo.id='studioVideo';studioVideo.className='camera-stage-video';studioVideo.autoplay=true;studioVideo.muted=true;studioVideo.playsInline=true;studioVideo.srcObject=studioStream;stage.append(studioVideo);await studioVideo.play();
-  cameraStartBtn.disabled=true;cameraStopBtn.disabled=false;recordBtn.disabled=false;document.getElementById('enrollFace').disabled=false;setCameraStatus('CAMERA LIVE');document.getElementById('cameraPrivacy').textContent='Live video stays in this browser';toast('Local camera preview started.');
-  await refreshCameraDevices();
+  studioVideo=document.createElement('video');studioVideo.id='studioVideo';studioVideo.className='camera-stage-video';studioVideo.autoplay=true;studioVideo.muted=true;studioVideo.playsInline=true;
+  if(remoteUrl){studioVideo.crossOrigin='anonymous';studioVideo.src=remoteUrl}else{studioVideo.srcObject=studioStream}
+  stage.append(studioVideo);await studioVideo.play();
+  if(remoteUrl){if(!studioVideo.captureStream)throw new Error('This browser cannot capture the HoloLens stream. Try a supported Chrome/Edge browser or a WebRTC bridge.');studioStream=studioVideo.captureStream()}
+  cameraStartBtn.disabled=true;cameraStopBtn.disabled=false;recordBtn.disabled=false;document.getElementById('enrollFace').disabled=false;setCameraStatus(source==='webcam'?'WEBCAM LIVE':'HOLOLENS STREAM LIVE');document.getElementById('cameraPrivacy').textContent='Live video stays in this browser';toast('Local camera preview started.');
+  if(source==='webcam')await refreshCameraDevices();
+document.getElementById('startCamera')?.addEventListener('click',()=>{go('live');setTimeout(()=>startStudio(),120)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open');if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ask('Quick navigation','Use the left navigation to move between your workspace sections.','Got it')}});
+
  }catch(e){if(studioStream){studioStream.getTracks().forEach(t=>t.stop());studioStream=null}setCameraStatus('CAMERA UNAVAILABLE');toast(e.message||'Could not start camera. Check browser permissions.')}
 }
 cameraSource.addEventListener('change',()=>{const hol=cameraSource.value==='hololens';cameraDevice.hidden=hol;hololensUrl.hidden=!hol;stopStudio()});
