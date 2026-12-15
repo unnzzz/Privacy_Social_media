@@ -8,6 +8,8 @@ import os
 import cv2
 import time
 import subprocess
+from functools import wraps
+from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 
 # --- active recordings -------------------------------------------------
 # key = user_id   •   value = { "recorder": VideoRecorder , "raw_fp": path }
@@ -450,16 +452,166 @@ def set_source(src):
     flash(f"Video source switched to {src.title()}.")
     return redirect(url_for('live'))
 
-@app.post('/api/camera-test-events')
-@login_required
+
+# --- GitHub Pages API authentication and CORS --------------------------
+API_ALLOWED_ORIGINS = {
+    "https://unnzzz.github.io",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+}
+api_serializer = None
+
+@app.after_request
+def add_api_cors_headers(response):
+    origin = request.headers.get("Origin")
+    if origin in API_ALLOWED_ORIGINS and request.path.startswith("/api/"):
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
+        response.headers["Access-Control-Max-Age"] = "600"
+        response.headers["Vary"] = "Origin"
+    return response
+
+
+def api_token_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        header = request.headers.get("Authorization", "")
+        token = header[7:].strip() if header.startswith("Bearer ") else ""
+        try:
+            payload = URLSafeTimedSerializer(app.config["SECRET_KEY"], salt="frame-api-v1").loads(token, max_age=28800)
+            user = db.session.get(User, int(payload["uid"]))
+        except (BadSignature, SignatureExpired, KeyError, TypeError, ValueError):
+            user = None
+        if user is None:
+            return jsonify({"error": "Authentication required. Sign in again."}), 401
+        g.api_user = user
+        return view(*args, **kwargs)
+    return wrapped
+
+
+@app.post("/api/auth/login")
+def api_login():
+    payload = request.get_json(silent=True) or {}
+    email = (payload.get("email") or "").strip().lower()
+    password = payload.get("password") or ""
+    user = User.query.filter_by(email=email).first()
+    if not user or not check_password_hash(user.password_hash or "", password):
+        return jsonify({"error": "Email or password is incorrect."}), 401
+    token = URLSafeTimedSerializer(app.config["SECRET_KEY"], salt="frame-api-v1").dumps({"uid": user.id})
+    return jsonify({
+        "token": token,
+        "expires_in": 28800,
+        "user": {"id": user.id, "name": user.name, "email": user.email, "is_public": bool(user.is_public_account)}
+    })
+
+
+@app.post("/api/auth/register")
+def api_register():
+    payload = request.get_json(silent=True) or {}
+    name = (payload.get("name") or "").strip()
+    email = (payload.get("email") or "").strip().lower()
+    password = payload.get("password") or ""
+    visibility = payload.get("visibility", "public")
+    if not name or len(name) > 120 or "@" not in email or len(email) > 120 or len(password) < 8:
+        return jsonify({"error": "Enter a name, valid email, and password with at least 8 characters."}), 400
+    if visibility not in ("public", "private"):
+        return jsonify({"error": "Invalid account visibility."}), 400
+    if User.query.filter_by(email=email).first():
+        return jsonify({"error": "An account with this email already exists."}), 409
+    user = User(name=name, email=email, password_hash=generate_password_hash(password, method="pbkdf2:sha256", salt_length=16), is_public_account=(visibility == "public"))
+    db.session.add(user)
+    db.session.commit()
+    token = URLSafeTimedSerializer(app.config["SECRET_KEY"], salt="frame-api-v1").dumps({"uid": user.id})
+    return jsonify({"token": token, "expires_in": 28800, "user": {"id": user.id, "name": user.name, "email": user.email, "is_public": bool(user.is_public_account)}}), 201
+
+
+@app.get("/api/auth/me")
+@api_token_required
+def api_me():
+    user = g.api_user
+    return jsonify({"user": {"id": user.id, "name": user.name, "email": user.email, "is_public": bool(user.is_public_account)}})
+
+
+@app.get("/api/friends")
+@api_token_required
+def api_friends():
+    friends = g.api_user.get_friends()
+    return jsonify({"friends": [{"id": friend.id, "name": friend.name, "email": friend.email} for friend in friends]})
+
+
+@app.get("/api/recordings")
+@api_token_required
+def api_recordings():
+    items = Recording.query.filter_by(user_id=g.api_user.id).order_by(Recording.timestamp.desc()).all()
+    return jsonify({"recordings": [{
+        "id": item.id, "filename": item.filename, "timestamp": item.timestamp.isoformat() if item.timestamp else None,
+        "consent_status": item.consent_status, "is_shared": bool(item.is_shared)
+    } for item in items]})
+
+
+
+@app.get("/api/feed")
+@api_token_required
+def api_feed():
+    items = Recording.query.filter_by(is_shared=True, consent_status="approved").order_by(Recording.timestamp.desc()).limit(100).all()
+    return jsonify({"feed": [{
+        "id": item.id, "filename": item.filename,
+        "owner": item.user.name if item.user else "Frame member",
+        "timestamp": item.timestamp.isoformat() if item.timestamp else None
+    } for item in items]})
+
+@app.get("/api/consents")
+@api_token_required
+def api_consents():
+    user = g.api_user
+    items = ConsentRequest.query.filter(
+        (ConsentRequest.recipient_id == user.id) | (ConsentRequest.requester_id == user.id)
+    ).order_by(ConsentRequest.timestamp.desc()).limit(100).all()
+    return jsonify({"consents": [{
+        "id": item.id, "status": item.status, "recording_id": item.recording_id,
+        "recording": item.recording.filename if item.recording else None,
+        "requester": item.requester.name if item.requester else None,
+        "recipient": item.recipient.name if item.recipient else None,
+        "is_recipient": item.recipient_id == user.id,
+        "timestamp": item.timestamp.isoformat() if item.timestamp else None
+    } for item in items]})
+
+
+@app.post("/api/consents/<int:consent_id>/respond")
+@api_token_required
+def api_respond_consent(consent_id):
+    payload = request.get_json(silent=True) or {}
+    decision = payload.get("decision")
+    if decision not in ("approved", "denied"):
+        return jsonify({"error": "Decision must be approved or denied."}), 400
+    item = ConsentRequest.query.get_or_404(consent_id)
+    if item.recipient_id != g.api_user.id:
+        return jsonify({"error": "Only the intended recipient can respond."}), 403
+    if item.status != "pending":
+        return jsonify({"error": "This request has already been answered."}), 409
+    item.status = decision
+    recording_item = item.recording
+    all_requests = recording_item.consent_requests
+    if any(req.status == "denied" for req in all_requests):
+        recording_item.consent_status = "denied"
+        recording_item.is_shared = False
+    elif all(req.status == "approved" for req in all_requests):
+        recording_item.consent_status = "approved"
+        recording_item.is_shared = True
+    db.session.commit()
+    return jsonify({"status": item.status, "recording_shared": bool(recording_item.is_shared)})
+
+
+@app.post("/api/camera-test-events")
+@api_token_required
 def camera_test_events():
-    """Store non-biometric test events; never accept or persist face embeddings."""
+    """Store audit-only local recognition events; never accept face embeddings."""
     payload = request.get_json(silent=True) or {}
     event_type = payload.get("event_type")
     source = payload.get("source")
     label = (payload.get("label") or "").strip()
     confidence = payload.get("confidence")
-
     if event_type not in ("potential_match", "consent_requested", "unknown_face"):
         return jsonify({"error": "Unsupported event type."}), 400
     if source not in ("webcam", "hololens"):
@@ -472,21 +624,11 @@ def camera_test_events():
         return jsonify({"error": "Invalid confidence value."}), 400
     if confidence is not None and not 0 <= confidence <= 1:
         return jsonify({"error": "Confidence must be between 0 and 1."}), 400
-
-    event = CameraTestEvent(
-        user_id=current_user.id,
-        event_type=event_type,
-        source=source,
-        label=label or None,
-        confidence=confidence
-    )
+    event = CameraTestEvent(user_id=g.api_user.id, event_type=event_type, source=source, label=label or None, confidence=confidence)
     db.session.add(event)
     db.session.commit()
-    return jsonify({
-        "status": "recorded",
-        "event_id": event.id,
-        "notice": "Test event logged only; this does not grant consent or authorize sharing."
-    }), 201
+    return jsonify({"status": "recorded", "event_id": event.id, "notice": "Audit event only; it does not grant consent or authorize sharing."}), 201
+
 
 
 @app.route('/live')
