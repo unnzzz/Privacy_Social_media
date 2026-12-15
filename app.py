@@ -1,7 +1,7 @@
-from flask import Flask, render_template, redirect, url_for, request, flash, Response, abort, session, g
+from flask import Flask, render_template, redirect, url_for, request, flash, Response, abort, session, g, jsonify
 from config import Config
 from pathlib import Path
-from models import db, User, FriendRequest, Recording , ConsentRequest
+from models import db, User, FriendRequest, Recording, ConsentRequest, CameraTestEvent
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 import os
@@ -95,66 +95,49 @@ def get_live_dimensions(source):
 # --- Signup Route ---
 @app.route('/signup', methods=['GET', 'POST'])
 def signup():
+    """Create a standard account; biometric enrollment is disabled in the free prototype."""
     if request.method == 'POST':
-        name = request.form.get('name')
-        email = request.form.get('email')
-        password = request.form.get('password')
-        account_type = request.form.get('account_type')  # "public" or "private"
-        
+        name = (request.form.get('name') or '').strip()
+        email = (request.form.get('email') or '').strip().lower()
+        password = request.form.get('password') or ''
+        account_type = request.form.get('account_type', 'public')
+
+        if not name or len(name) > 120:
+            flash("Please enter a name (maximum 120 characters).")
+            return redirect(url_for('signup'))
+        if not email or len(email) > 120 or '@' not in email:
+            flash("Please enter a valid email address.")
+            return redirect(url_for('signup'))
+        if len(password) < 8:
+            flash("Your password must be at least 8 characters long.")
+            return redirect(url_for('signup'))
+        if account_type not in ('public', 'private'):
+            flash("Please choose a valid account type.")
+            return redirect(url_for('signup'))
         if User.query.filter_by(email=email).first():
             flash("Email already registered. Please log in or use a different email.")
             return redirect(url_for('signup'))
-        
-        # Get images from both upload and capture options.
-        upload_files = request.files.getlist('upload_images')
-        captured_files = request.files.getlist('captured_images')
-        files = upload_files + captured_files
-        
-        if not files or len(files) == 0:
-            flash("Please provide at least one face image (upload or capture).")
-            return redirect(url_for('signup'))
-        
-        # Create a user-specific folder.
-        upload_folder = os.path.join(str(app.config['KNOWN_FACES_DIR']), email)
-        if not os.path.exists(upload_folder):
-            os.makedirs(upload_folder)
-        
-        all_encodings = []
-        saved_filenames = []
-        import face_recognition
-        from werkzeug.utils import secure_filename
-        
-        for file in files:
-            if file.filename == "":
-                continue
-            filename = secure_filename(file.filename)
-            file_path = os.path.join(upload_folder, filename)
-            file.save(file_path)
-            image = face_recognition.load_image_file(file_path)
-            encodings = face_recognition.face_encodings(image)
-            if encodings:
-                all_encodings.append(encodings[0])
-                saved_filenames.append(filename)
-            else:
-                flash(f"No face detected in {filename}. Skipping that image.")
-        
-        if not all_encodings:
-            flash("No faces detected in any provided image. Please try again.")
-            return redirect(url_for('signup'))
-        
-        is_public = True if account_type == "public" else False
-        
+
         new_user = User(
             name=name,
             email=email,
-            password_hash=generate_password_hash(password),
-            reference_media=os.path.join(str(app.config['KNOWN_FACES_DIR']), email),
-            face_encoding=all_encodings,
-            is_public_account=is_public
+            password_hash=generate_password_hash(
+                password, method='pbkdf2:sha256', salt_length=16
+            ),
+            reference_media=None,
+            face_encoding=None,
+            is_public_account=(account_type == 'public')
         )
-        db.session.add(new_user)
-        db.session.commit()
-        flash("Account created. Please log in.")
+        try:
+            db.session.add(new_user)
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            app.logger.exception("Account registration failed.")
+            flash("We couldn't create your account right now. Please try again.")
+            return redirect(url_for('signup'))
+
+        flash("Account created successfully. Please log in.")
         return redirect(url_for('login'))
     return render_template('signup.html')
 
@@ -467,6 +450,45 @@ def set_source(src):
     flash(f"Video source switched to {src.title()}.")
     return redirect(url_for('live'))
 
+@app.post('/api/camera-test-events')
+@login_required
+def camera_test_events():
+    """Store non-biometric test events; never accept or persist face embeddings."""
+    payload = request.get_json(silent=True) or {}
+    event_type = payload.get("event_type")
+    source = payload.get("source")
+    label = (payload.get("label") or "").strip()
+    confidence = payload.get("confidence")
+
+    if event_type not in ("potential_match", "consent_requested", "unknown_face"):
+        return jsonify({"error": "Unsupported event type."}), 400
+    if source not in ("webcam", "hololens"):
+        return jsonify({"error": "Unsupported camera source."}), 400
+    if len(label) > 120:
+        return jsonify({"error": "Label is too long."}), 400
+    try:
+        confidence = float(confidence) if confidence is not None else None
+    except (TypeError, ValueError):
+        return jsonify({"error": "Invalid confidence value."}), 400
+    if confidence is not None and not 0 <= confidence <= 1:
+        return jsonify({"error": "Confidence must be between 0 and 1."}), 400
+
+    event = CameraTestEvent(
+        user_id=current_user.id,
+        event_type=event_type,
+        source=source,
+        label=label or None,
+        confidence=confidence
+    )
+    db.session.add(event)
+    db.session.commit()
+    return jsonify({
+        "status": "recorded",
+        "event_id": event.id,
+        "notice": "Test event logged only; this does not grant consent or authorize sharing."
+    }), 201
+
+
 @app.route('/live')
 @login_required
 def live():
@@ -740,8 +762,21 @@ def feed():
 
 @app.get("/health")
 def health():
-    """Lightweight Render health-check endpoint."""
+    """Liveness check: confirms the Flask process is responding."""
     return {"status": "ok"}, 200
+
+
+@app.get("/health/ready")
+def health_ready():
+    """Readiness check: verifies that the configured database can answer a query."""
+    from sqlalchemy import text
+    try:
+        db.session.execute(text("SELECT 1"))
+        return {"status": "ok", "database": "connected"}, 200
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Database readiness check failed.")
+        return {"status": "error", "database": "unavailable"}, 503
 
 
 if __name__ == '__main__':
