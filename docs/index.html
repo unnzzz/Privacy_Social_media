@@ -11,6 +11,8 @@
   - 2026-12-15: Re-run Pages deploy (previous run failed before upload).
   - 2026-12-15: New ARC logo and Unnati's illustration set across the landing page, sign-up, Home and
     brand; landing demo now plays a recording of the real ARC flow.
+  - 2026-12-15: Unnati's illustrations on every workspace page too: Record, My clips, Requests, Circle,
+    Feed and Footprint headers, and the Home footprint card.
 -->
 <html lang="en">
 <head>
@@ -240,6 +242,13 @@ img.ill{display:block;width:100%;height:auto}
 
 [hidden]{display:none!important}
 .hello-card [data-ill]{display:grid}
+
+/* Unnati's illustrations on every workspace page */
+.heading{align-items:center}.heading>div:first-child{flex:1}
+.heading .head-ill{width:190px;flex:none;margin:-14px 0 -10px}
+.heading .head-ill.dark{border-radius:18px;width:200px;margin:0}
+.fp-card .fp-ill{width:130px;flex:none;border-radius:14px}
+@media(max-width:760px){.heading{flex-wrap:wrap}.heading .head-ill{width:140px;order:-1}}
 </style>
 </head>
 <body>
@@ -331,11 +340,11 @@ img.ill{display:block;width:100%;height:auto}
    </div></div>
  </div>
  <div class="panel"><div class="panel-head"><h3>Latest from your feed</h3><button class="text-action" data-go="feed">Open feed →</button></div><div class="feed-grid" id="overviewFeed"><div class="empty-state">Sign in to see clips your circle agreed to share.</div></div></div>
- <div class="fp-card"><span data-ill="globe" style="width:100px"></span><div><span class="k">Concept preview</span><h3>Where else does your face show up?</h3><p>A look at what an image-footprint check could feel like, using sample data.</p><button class="btn ghost" data-go="footprint" style="height:38px">Explore the concept →</button> <button class="text-action" id="whatIsArc" style="margin-left:10px">What is ARC?</button> <button class="text-action" id="openAccountFromGuide" style="margin-left:10px">Account options</button></div></div>
+ <div class="fp-card"><img class="ill fp-ill" src="assets/ill/shield.webp" alt="Illustration: a girl inside a shield while cameras circle" loading="lazy"><div><span class="k">Concept preview</span><h3>Where else does your face show up?</h3><p>A look at what an image-footprint check could feel like, using sample data.</p><button class="btn ghost" data-go="footprint" style="height:38px">Explore the concept →</button> <button class="text-action" id="whatIsArc" style="margin-left:10px">What is ARC?</button> <button class="text-action" id="openAccountFromGuide" style="margin-left:10px">Account options</button></div></div>
 </section>
 
 <section class="page" id="page-live">
- <div class="heading"><div><span class="k">Record</span><h1>Blur-first <em>camera</em></h1><p>Every face is blurred unless that person is enrolled in this tab. Nothing is saved until you press record, and nothing is shared until everyone agrees.</p></div><span class="pill">✦ Processed in your browser</span></div>
+ <div class="heading"><div><span class="k">Record</span><h1>Blur-first <em>camera</em></h1><p>Every face is blurred unless that person is enrolled in this tab. Nothing is saved until you press record, and nothing is shared until everyone agrees.</p></div><img class="ill head-ill" src="assets/ill/recording-shield.webp" alt="Illustration: a camera with a lock and a privacy screen" loading="lazy"><span class="pill">✦ Processed in your browser</span></div>
  <div class="studio-steps"><div><i>1</i><b>Start the camera</b>Webcam or HoloLens stream</div><div><i>2</i><b>Enroll who's OK</b>Optional · stays in this tab</div><div><i>3</i><b>Record</b>Saves a blurred .webm</div><div><i>4</i><b>Upload privately</b>Only you can see it</div><div><i>5</i><b>Ask the people in it</b>From My clips</div></div>
  <div class="grid-main">
   <div class="panel">
@@ -364,21 +373,21 @@ img.ill{display:block;width:100%;height:auto}
  </div>
 </section>
 
-<section class="page" id="page-recordings"><div class="heading"><div><span class="k">My clips</span><h1>Private until <em>everyone agrees</em></h1><p>Clips you uploaded. Ask the people in a clip — it reaches the feed only when all of them say yes.</p></div><input class="search" id="recordSearch" placeholder="⌕  Search clips"></div>
+<section class="page" id="page-recordings"><div class="heading"><div><span class="k">My clips</span><h1>Private until <em>everyone agrees</em></h1><p>Clips you uploaded. Ask the people in a clip — it reaches the feed only when all of them say yes.</p></div><img class="ill head-ill" src="assets/ill/duo-blurred.webp" alt="Illustration: two friends in a recording with their faces blurred" loading="lazy"><input class="search" id="recordSearch" placeholder="⌕  Search clips"></div>
  <p class="why-line">Status guide: <b>private</b> = only you · <b>pending</b> = waiting on answers · <b>approved</b> = shared with your circle · <b>denied</b> = someone said no, stays private.</p>
  <div class="feed-grid" id="recordGrid"></div></section>
 
-<section class="page" id="page-feed"><div class="heading"><div><span class="k">Feed</span><h1>Clips everyone <em>said yes to</em></h1><p>Only recordings where every person asked has approved show up here.</p></div><span class="pill">✓ Consent-checked</span></div><div class="feed-grid" id="feedGrid"><div class="empty-state">Connect your account to load approved clips.</div></div></section>
+<section class="page" id="page-feed"><div class="heading"><div><span class="k">Feed</span><h1>Clips everyone <em>said yes to</em></h1><p>Only recordings where every person asked has approved show up here.</p></div><img class="ill head-ill dark" src="assets/ill/collage.webp" alt="Illustration: smart glasses, a camera and a consent card" loading="lazy"><span class="pill">✓ Consent-checked</span></div><div class="feed-grid" id="feedGrid"><div class="empty-state">Connect your account to load approved clips.</div></div></section>
 
-<section class="page" id="page-consent"><div class="heading"><div><span class="k">Requests</span><h1>Your face, <em>your answer</em></h1><p>Someone in your circle wants to share a clip you're in. Approve and you're visible to their circle; decline and the clip stays private.</p></div></div>
+<section class="page" id="page-consent"><div class="heading"><div><span class="k">Requests</span><h1>Your face, <em>your answer</em></h1><p>Someone in your circle wants to share a clip you're in. Approve and you're visible to their circle; decline and the clip stays private.</p></div><img class="ill head-ill" src="assets/ill/crew.webp" alt="Illustration: friends around a camera, some saying yes and one saying no" loading="lazy"></div>
  <div class="panel"><div class="panel-head"><h3>Requests about you, and ones you sent</h3><span class="muted" id="consentCount">SIGN IN TO LOAD</span></div><div id="consentList"><div class="empty-state">Connect your account to load real requests.</div></div></div></section>
 
-<section class="page" id="page-people"><div class="heading"><div><span class="k">Circle</span><h1>Built on <em>trust, not reach</em></h1><p>People in your circle can be asked about clips and can see what you share.</p></div></div>
+<section class="page" id="page-people"><div class="heading"><div><span class="k">Circle</span><h1>Built on <em>trust, not reach</em></h1><p>People in your circle can be asked about clips and can see what you share.</p></div><img class="ill head-ill" src="assets/ill/sharing.webp" alt="Illustration: two friends agreeing to share a photo" loading="lazy"></div>
  <div class="row2"><div class="panel"><div class="panel-head"><h3>Invite someone</h3><span class="muted">BY EMAIL</span></div><form id="friendForm"><input id="friendEmail" type="email" placeholder="Their ARC account email" required><button class="btn lime" type="submit">Send</button></form><p class="muted" id="friendStatus" style="margin:10px 0 0">They need an ARC account already.</p></div>
  <div class="panel"><div class="panel-head"><h3>Waiting for you</h3><span class="muted" id="incomingCount">—</span></div><div id="incomingFriends"><div class="empty-state">Sign in to load requests.</div></div></div></div>
  <div class="panel"><div class="panel-head"><h3>Your circle</h3><span class="muted" id="peopleCount">SIGN IN TO LOAD</span></div><div id="peopleList"><div class="empty-state">Connect your account to load your circle.</div></div></div></section>
 
-<section class="page" id="page-footprint"><div class="heading"><div><span class="k">Footprint · concept</span><h1>Your image, <em>across the web</em></h1><p>A preview of a future feature, built with fictional sample data. It does not search the internet.</p></div><span class="pill">✦ Concept preview</span></div>
+<section class="page" id="page-footprint"><div class="heading"><div><span class="k">Footprint · concept</span><h1>Your image, <em>across the web</em></h1><p>A preview of a future feature, built with fictional sample data. It does not search the internet.</p></div><img class="ill head-ill dark" src="assets/ill/shield.webp" alt="Illustration: a girl inside a shield while cameras circle" loading="lazy"><span class="pill">✦ Concept preview</span></div>
  <div class="footprint-banner"><div><span>IMAGE FOOTPRINT / DEMO DATA</span><h2>Know where your image travels.</h2><p>Fictional sample appearances, not live search results.</p></div><div class="footprint-orbit">◎</div></div>
  <div class="footprint-stats"><article><small>Sample appearances</small><b>24</b><small>Across example sources</small></article><article><small>Platforms &amp; sites</small><b>08</b><small>Illustrative</small></article><article><small>Worth a look</small><b>03</b><small>Example queue</small></article><article><small>Last checked</small><b>Today</b><small>Demo only</small></article></div>
  <div class="footprint-toolbar" id="sampleMatches"><div><h3>Where your image appears</h3><p>Example matches, grouped by source.</p></div><div class="foot-filters"><button class="foot-filter active" data-foot-filter="all">All</button><button class="foot-filter" data-foot-filter="social">Social</button><button class="foot-filter" data-foot-filter="web">Websites</button><button class="foot-filter" data-foot-filter="news">News &amp; blogs</button></div></div>
