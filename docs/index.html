@@ -9,14 +9,16 @@
     fixed missing #startCamera / .stat / #overviewConsentPreview / #overviewFeed elements that
     stopped camera, enrollment and recording handlers from binding.
   - 2026-12-15: Re-run Pages deploy (previous run failed before upload).
+  - 2026-12-15: New ARC logo and Unnati's illustration set across the landing page, sign-up, Home and
+    brand; landing demo now plays a recording of the real ARC flow.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fbf8f3"><meta name="description" content="ARC — consent-first image sharing and digital footprint awareness.">
+<meta name="theme-color" content="#fbf8f3"><link rel="icon" href="assets/brand/arc-mark.svg" type="image/svg+xml"><meta name="description" content="ARC — consent-first image sharing and digital footprint awareness.">
 <title>ARC — Your image. Your agency.</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbf8f3;--paper:#fff;--ink:#17151c;--ink2:#4a4655;--mute:#8a8595;--line:rgba(23,21,28,.08);--violet:#5b4bff;--violet2:#eeebff;--green:#22a36b;--green2:#e3f6ec;--coral:#ff6b4a;--coral2:#ffeae4;--sun:#ffd25e;--sun2:#fff4d6;
+:root{--bg:#fbf8f3;--paper:#fff;--ink:#1d1820;--ink2:#4a4655;--mute:#8a8595;--line:rgba(23,21,28,.08);--violet:#7a52e6;--violet2:#efe8ff;--green:#22a36b;--green2:#e3f6ec;--coral:#ff6b4a;--coral2:#ffeae4;--sun:#f5c06a;--sun2:#fff4d6;
 --r:22px;--sh:0 1px 2px rgba(23,21,28,.04),0 12px 32px rgba(23,21,28,.07);--sh2:0 2px 6px rgba(23,21,28,.06),0 24px 60px rgba(23,21,28,.14);--ui:'Inter',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;color:var(--ink);font:400 15px/1.55 var(--ui);-webkit-font-smoothing:antialiased;background:var(--bg)}
@@ -221,13 +223,28 @@ input:focus,select:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(91
 .live-card .face-overlay{z-index:1}
 @media(max-width:760px){.hello-card [data-ill]{display:none!important}.hello-card{min-height:0}.stats3{grid-template-columns:repeat(3,1fr);gap:8px}.stat{flex-direction:column;align-items:flex-start;gap:4px;padding:12px}.stat strong{font-size:24px}.stat small{display:none}.stat span{font-size:12px}}
 
+/* brand + illustrations (Unnati's illustration set) */
+img.ill{display:block;width:100%;height:auto}
+.logo{display:block;height:40px;width:auto}
+.hero-stage{background:radial-gradient(closest-side,#f6e7d8,transparent 80%),linear-gradient(160deg,#efe8ff,#fff4ea);padding:18px}
+.how-grid .art{height:auto;aspect-ratio:16/10;background:#fbf7f2;overflow:hidden;padding:6px}.how-grid .art img{height:100%;object-fit:contain}
+.welcome-why .band-ill{border-radius:22px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.auth-side img.ill{max-width:260px}
+.hello-card .hello-ill{position:absolute;right:-6px;bottom:-4px;width:300px;max-width:42%}
+.welcome-collage{max-width:1200px;margin:60px auto 0;padding:0 32px;display:grid;grid-template-columns:1.3fr 1fr;gap:36px;align-items:center}
+.welcome-collage img{border-radius:28px}.welcome-collage h2{font-size:clamp(28px,3.4vw,42px);margin:8px 0 10px}.welcome-collage p{color:var(--ink2);margin:0 0 18px}
+.brand .logo{height:36px}
+@media(max-width:1000px){.welcome-collage{grid-template-columns:1fr}}
+@media(max-width:760px){.hello-card .hello-ill{display:none}.sidebar .brand{display:none}}
+.arc-demo-video-frame{aspect-ratio:16/10}.arc-demo-video-frame video{object-fit:contain;background:#fbf8f3}
+
 [hidden]{display:none!important}
 .hello-card [data-ill]{display:grid}
 </style>
 </head>
 <body>
 <section id="welcomeExperience" class="welcome-shell">
- <nav class="welcome-nav"><a class="welcome-brand" href="#"><span class="brand-mark">A</span> ARC</a><div><a href="#howARCWorks">How it works</a><a href="#arcDemo">Demo</a><button class="btn ghost" id="welcomeSignIn">Sign in</button><button class="btn primary" id="welcomeGetStarted">Get started</button></div></nav>
+ <nav class="welcome-nav"><a class="welcome-brand" href="#" aria-label="ARC home"><img class="logo" src="assets/brand/arc-logo.svg" alt="ARC" height="40"></a><div><a href="#howARCWorks">How it works</a><a href="#arcDemo">Demo</a><button class="btn ghost" id="welcomeSignIn">Sign in</button><button class="btn primary" id="welcomeGetStarted">Get started</button></div></nav>
  <div class="welcome-hero">
   <div>
    <span class="welcome-kicker">✦ AR Consent · for smart-glasses &amp; cameras</span>
@@ -236,47 +253,48 @@ input:focus,select:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(91
    <div class="welcome-ctas"><button class="btn lime" id="heroGetStarted">Create a free account →</button><a class="btn ghost" id="exploreDemo" href="#arcDemo">See how it works ↓</a></div>
    <div class="welcome-trust"><span>✓ Faces processed on your device</span><span>✓ Nothing shared without a yes</span><span>✓ Say no any time</span></div>
   </div>
-  <div class="hero-art"><div class="hero-stage"><span data-ill="scene" style="width:100%"></span></div>
+  <div class="hero-art"><div class="hero-stage"><img class="ill" src="assets/ill/duo-blurred.webp" alt="Illustration: two friends on a recording screen, faces softly blurred, with a lock icon"></div>
    <div class="hero-float hero-float-one"><span>◌</span><div><b>3 strangers blurred</b><small>On-device, before saving</small></div></div>
    <div class="hero-float hero-float-two"><span>✓</span><div><b>Maya said yes</b><small>Clear in this clip only</small></div></div></div>
  </div>
  <div class="welcome-proof"><div><b>BLUR BY DEFAULT</b><p>Anyone who hasn't agreed stays a soft blur.</p></div><div><b>ASK, DON'T ASSUME</b><p>Each person in a clip gets their own request.</p></div><div><b>SHARE WHAT'S AGREED</b><p>Only fully-approved clips reach the feed.</p></div></div>
  <section class="arc-demo" id="arcDemo">
-  <div class="arc-demo-head"><div><span class="section-eyebrow">Interactive walkthrough</span><h2>See consent <span class="ul">in action.</span></h2><p>Real street footage with the ARC flow layered on top. Step through what happens from the moment the camera opens to the moment a clip is shared.</p></div><span class="arc-demo-tag">Concept demo · sample footage</span></div>
+  <div class="arc-demo-head"><div><span class="section-eyebrow">Interactive walkthrough</span><h2>See consent <span class="ul">in action.</span></h2><p>A one-minute recording of this app: sign up, record with strangers blurred, ask the person in the clip, and share once they say yes. Pick a step to jump to it.</p></div><span class="arc-demo-tag">Real app · sample accounts</span></div>
   <div class="arc-demo-grid">
-   <div class="arc-demo-player"><div class="arc-demo-video-frame"><video id="arcDemoVideo" controls muted playsinline preload="metadata"><source src="https://upload.wikimedia.org/wikipedia/commons/d/d2/People_waiting_to_cross_the_street.webm" type="video/webm">Your browser does not support WebM video.</video><div class="demo-face demo-face-one"><span>FACE 01</span></div><div class="demo-face demo-face-two"><span>FACE 02</span></div><div class="demo-face demo-face-three"><span>FACE 03</span></div><div class="demo-scanline"></div><div class="demo-video-label" id="demoVideoLabel"><i></i> CAMERA INPUT · SAMPLE FOOTAGE</div></div><div class="demo-video-credit">Footage: Amada44 / Wikimedia Commons · CC BY-SA 3.0 · <a href="https://commons.wikimedia.org/wiki/File:People_waiting_to_cross_the_street.webm" target="_blank" rel="noreferrer">Source &amp; licence ↗</a></div></div>
+   <div class="arc-demo-player"><div class="arc-demo-video-frame"><video id="arcDemoVideo" controls muted playsinline preload="metadata" poster="assets/video/arc-flow.jpg"><source src="assets/video/arc-flow.mp4" type="video/mp4">Your browser does not support MP4 video.</video><div class="demo-video-label" id="demoVideoLabel"><i></i> THE REAL ARC APP · SAMPLE ACCOUNTS</div></div><div class="demo-video-credit">Screen recording of this app with two sample accounts. The camera feed is ARC's own blur pipeline run on an open test clip.</div></div>
    <div class="arc-demo-console"><div class="demo-console-top"><span>ARC / CONSENT FLOW</span><span id="demoStepCount">01 — 04</span></div>
-    <div class="demo-steps" role="tablist" aria-label="Demo steps"><button class="demo-step active" data-demo-step="0"><i>01</i><span><b>Capture</b><small>Camera opens</small></span><em>→</em></button><button class="demo-step" data-demo-step="1"><i>02</i><span><b>Detect &amp; blur</b><small>Every face, by default</small></span><em>→</em></button><button class="demo-step" data-demo-step="2"><i>03</i><span><b>Ask</b><small>Each person decides</small></span><em>→</em></button><button class="demo-step" data-demo-step="3"><i>04</i><span><b>Share</b><small>Only what's agreed</small></span><em>✓</em></button></div>
-    <div class="demo-explainer"><span class="section-eyebrow" id="demoEyebrow">STEP 01 / CAPTURE</span><h3 id="demoTitle">A camera sees the scene.</h3><p id="demoDescription">ARC receives a camera stream. Nothing is shared just because a camera is running.</p>
+    <div class="demo-steps" role="tablist" aria-label="Demo steps"><button class="demo-step active" data-demo-step="0"><i>01</i><span><b>Sign up</b><small>Promises first</small></span><em>→</em></button><button class="demo-step" data-demo-step="1"><i>02</i><span><b>Record</b><small>Strangers blurred live</small></span><em>→</em></button><button class="demo-step" data-demo-step="2"><i>03</i><span><b>Ask</b><small>Pick who is in it</small></span><em>→</em></button><button class="demo-step" data-demo-step="3"><i>04</i><span><b>Share</b><small>Only what's agreed</small></span><em>✓</em></button></div>
+    <div class="demo-explainer"><span class="section-eyebrow" id="demoEyebrow">STEP 01 / SIGN UP</span><h3 id="demoTitle">Promises before passwords.</h3><p id="demoDescription">Sign-up opens with three promises in plain words, then a short form.</p>
      <div class="demo-consent-card" id="demoConsentCard" hidden><div class="demo-consent-avatar">A</div><div><b>Alex wants to share this clip</b><small>You're visible in it. Show your face?</small></div><div class="demo-consent-actions"><button id="demoApprove">Approve</button><button id="demoDecline">Decline</button></div><small class="demo-choice" id="demoChoice">Your decision is needed before sharing.</small></div>
      <div class="demo-share-state" id="demoShareState" hidden><span class="demo-share-icon">✓</span><div><b id="demoShareTitle">Consent recorded</b><small id="demoShareCopy">Only approved faces can be shown.</small></div></div>
      <div class="demo-console-actions"><button class="btn ghost" id="demoPrev" disabled>← Back</button><button class="btn primary" id="demoNext">Next step →</button></div></div></div>
   </div>
-  <div class="arc-demo-disclaimer">Face boxes in this public walkthrough are illustrative, not live tracking, and the clip is third-party footage. The real camera studio inside the app runs face detection in your browser.</div>
+  <div class="arc-demo-disclaimer">Recorded with two sample accounts on a test server. In the app, face detection runs in your browser; the green box is someone enrolled, the red box is a stranger who stays blurred.</div>
  </section>
  <section class="welcome-how" id="howARCWorks"><span class="section-eyebrow">How it works</span><h2>Four steps. <em>No surprises.</em></h2>
   <div class="how-grid">
-   <article><div class="art" style="background:var(--violet2)" data-ill="s1"></div><b>01</b><h3>Make an account</h3><p>Promises first: what ARC will and won't do with your face.</p></article>
-   <article><div class="art" style="background:var(--sun2)" data-ill="s2"></div><b>02</b><h3>Record privately</h3><p>Strangers are blurred live, on your device, before anything is saved.</p></article>
-   <article><div class="art" style="background:var(--coral2)" data-ill="s3"></div><b>03</b><h3>Ask the people in it</h3><p>Pick who's in the clip. Each person approves or declines.</p></article>
-   <article><div class="art" style="background:var(--green2)" data-ill="s4"></div><b>04</b><h3>Share only what's agreed</h3><p>Fully approved clips reach your circle's feed. Nothing else does.</p></article>
+   <article><div class="art"><img class="ill" src="assets/ill/id-card.webp" alt="" loading="lazy"></div><b>01</b><h3>Make an account</h3><p>Promises first: what ARC will and won't do with your face.</p></article>
+   <article><div class="art"><img class="ill" src="assets/ill/recording-shield.webp" alt="" loading="lazy"></div><b>02</b><h3>Record privately</h3><p>Strangers are blurred live, on your device, before anything is saved.</p></article>
+   <article><div class="art"><img class="ill" src="assets/ill/crew.webp" alt="" loading="lazy"></div><b>03</b><h3>Ask the people in it</h3><p>Pick who's in the clip. Each person approves or declines.</p></article>
+   <article><div class="art"><img class="ill" src="assets/ill/sharing.webp" alt="" loading="lazy"></div><b>04</b><h3>Share only what's agreed</h3><p>Fully approved clips reach your circle's feed. Nothing else does.</p></article>
   </div></section>
- <section class="welcome-why"><div class="band"><div><span class="section-eyebrow">Why ARC</span><h2>Cameras are everywhere now. <em>Consent isn't.</em></h2><p>Smart glasses and phones record people who never agreed to it. ARC flips the default: you're invisible until you say otherwise.</p></div><div style="display:grid;place-items:center"><span data-ill="glasses" style="width:min(320px,100%)"></span></div></div></section>
+ <section class="welcome-why"><div class="band"><div><span class="section-eyebrow">Why ARC</span><h2>Cameras are everywhere now. <em>Consent isn't.</em></h2><p>Smart glasses and phones record people who never agreed to it. ARC flips the default: you're invisible until you say otherwise.</p></div><div><img class="ill band-ill" src="assets/ill/shield.webp" alt="Illustration: a person resting inside a purple shield while cameras circle around" loading="lazy"></div></div></section>
+ <section class="welcome-collage"><img class="ill" src="assets/ill/collage.webp" alt="Illustration: a camera, blurred faces, a consent card with approve and decline, and smart glasses" loading="lazy"><div><span class="section-eyebrow">The ARC world</span><h2>Built for the people <em>in</em> the picture.</h2><p>Camera, consent card, glasses, the people who said yes: every piece of ARC in one place.</p><button class="btn lime" id="collageStart" onclick="document.getElementById('heroGetStarted').click()">Create a free account →</button></div></section>
  <footer class="welcome-footer"><strong>ARC · AR Consent</strong><span>Thoughtful cameras. People in control.</span><a href="arc-launch.html">Watch the product film ↗</a><span>© ARC</span></footer>
  <div class="auth-screen" id="authScreen"><div class="auth-backdrop" id="authBackdrop"></div><div class="auth-card"><button class="auth-close" id="authClose" aria-label="Close">×</button>
   <aside class="auth-side"><span class="k">Before you sign up</span><h3>Three promises, <em>in plain words.</em></h3>
    <div class="prom"><i>1</i><div><b>Your face stays on your device.</b><span>Face matching runs in your browser. Descriptors are never uploaded.</span></div></div>
    <div class="prom"><i>2</i><div><b>Nothing is shared without a yes.</b><span>Every person in a clip approves it first. Clips stay private until then.</span></div></div>
    <div class="prom"><i>3</i><div><b>You can say no, any time.</b><span>Decline a request and your face stays blurred.</span></div></div>
-   <span data-ill="lock" style="margin-top:auto;width:120px"></span></aside>
-  <div class="auth-body"><div class="auth-brand">ARC</div><div class="auth-switch"><button class="active" data-auth-mode="signup">Create account</button><button data-auth-mode="login">Sign in</button></div>
+   <img class="ill" src="assets/ill/id-card.webp" alt="" style="margin-top:auto"></aside>
+  <div class="auth-body"><div class="auth-brand"><img src="assets/brand/arc-logo.svg" alt="ARC" height="34"></div><div class="auth-switch"><button class="active" data-auth-mode="signup">Create account</button><button data-auth-mode="login">Sign in</button></div>
    <h2 id="authHeading">A little more control starts here.</h2><p id="authSubheading">Create your account to set up your personal workspace.</p>
    <form id="welcomeAuthForm"><label id="welcomeNameWrap">Your name<input id="welcomeName" placeholder="Your name" autocomplete="name"></label><label>Email<input id="welcomeEmail" type="email" required placeholder="you@example.com" autocomplete="username"></label><label>Password<input id="welcomePassword" type="password" minlength="8" required placeholder="At least 8 characters" autocomplete="current-password"></label><label class="welcome-private"><input id="welcomePrivate" type="checkbox"> Keep my account private</label><button class="btn primary" id="welcomeAuthSubmit">Create my account →</button><p id="welcomeAuthMessage" data-mode="signup">Your details go securely to the ARC backend. The first request can take ~30 s while the server wakes up.</p></form>
    <button class="btn ghost auth-demo" id="authDemo">Look around without an account</button></div></div></div>
 </section>
 <div class="app">
 <aside class="sidebar">
- <div class="brand"><span class="brand-mark">A</span> ARC</div>
+ <div class="brand"><img class="logo" src="assets/brand/arc-logo.svg" alt="ARC" height="36"></div>
  <nav class="nav" aria-label="Main navigation">
   <button class="active" data-page="overview"><span class="ico">⌂</span><span class="nav-copy"><b>Home</b><small>What needs you</small></span></button>
   <div class="nav-group-label">Capture</div>
@@ -296,7 +314,7 @@ input:focus,select:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(91
 
 <section class="page active" id="page-overview">
  <div class="hello">
-  <div class="hello-card"><span class="k">Home</span><h1 id="helloTitle">Hi there. <em>Here's what needs you.</em></h1><p>Answer requests about your face first, then record or share. Everything else can wait.</p><div class="welcome-ctas"><button class="btn lime" id="startCamera">◉ Start recording</button><button class="btn ghost" data-go="consent">Review requests</button></div><span data-ill="selfie"></span></div>
+  <div class="hello-card"><span class="k">Home</span><h1 id="helloTitle">Hi there. <em>Here's what needs you.</em></h1><p>Answer requests about your face first, then record or share. Everything else can wait.</p><div class="welcome-ctas"><button class="btn lime" id="startCamera">◉ Start recording</button><button class="btn ghost" data-go="consent">Review requests</button></div><img class="ill hello-ill" src="assets/ill/sharing.webp" alt="" loading="lazy"></div>
   <div class="stats3">
    <div class="stat" style="background:var(--coral2)"><strong>—</strong><div><span>My clips</span><small>Private until everyone agrees</small></div></div>
    <div class="stat" style="background:var(--green2)"><strong>—</strong><div><span>People in my circle</span><small>Can be asked &amp; can share</small></div></div>
@@ -563,11 +581,11 @@ renderGallery();setAuthUI();
  const video=document.getElementById('arcDemoVideo');if(!video)return;
  const steps=[...document.querySelectorAll('[data-demo-step]')];
  const copy=[
-  ['STEP 01 / CAPTURE','A camera sees the scene.','ARC receives a camera stream. Nothing is shared just because a camera is running.','CAMERA INPUT · SAMPLE FOOTAGE'],
-  ['STEP 02 / DETECT + BLUR','Faces are protected by default.','The concept flow detects faces and applies a blur layer. Unknown or unapproved people stay obscured.','FACE DETECTION · BLUR PREVIEW'],
-  ['STEP 03 / REQUEST CONSENT','Ask each person before sharing.','A person who may appear receives a request with context. They can approve or decline before anything is published.','CONSENT REQUEST · WAITING FOR DECISION'],
-  ['STEP 04 / SHARE SAFELY','The decision controls the result.','Approved participants can appear in the shared version. Declined or unanswered faces remain blurred.','CONSENT DECISION · SHARE POLICY']
- ];
+  ['STEP 01 / SIGN UP','Promises before passwords.','Sign-up opens with three promises in plain words, then a short form.','THE REAL ARC APP · SIGN UP'],
+  ['STEP 02 / RECORD','Strangers blur, live.','The camera blurs everyone who isn’t enrolled before anything is saved. The recording downloads, then uploads privately.','THE REAL ARC APP · BLUR-FIRST CAMERA'],
+  ['STEP 03 / ASK','Ask the people in it.','Pick who appears in the clip. Each person gets their own request; the clip stays private until all of them answer.','THE REAL ARC APP · CONSENT REQUEST'],
+  ['STEP 04 / SHARE','Yes means it can be shared.','Once everyone approves, the clip reaches the feed. A decline keeps it private.','THE REAL ARC APP · FEED']
+ ];const CH=[0,17.1,37.8,48.3];
  let current=0,decision=null;
  const $=id=>document.getElementById(id);
  function render(){
@@ -580,9 +598,10 @@ renderGallery();setAuthUI();
   if(current===3){$('demoShareTitle').textContent=decision==='approved'?'One person approved.':'No approval received.';$('demoShareCopy').textContent=decision==='approved'?'The approved face may appear; everyone else remains blurred.':'All faces remain blurred. The recording is not cleared for sharing.'}
   $('demoPrev').disabled=current===0;$('demoNext').textContent=current===3?'Replay demo':'Next step →';
  }
- function go(n){current=Math.max(0,Math.min(3,n));render()}
+ function go(n,seek=true){current=Math.max(0,Math.min(3,n));render();if(seek){try{video.currentTime=CH[current];video.play().catch(()=>{})}catch(e){}}}
+ video.addEventListener('timeupdate',()=>{let k=0;CH.forEach((t,i)=>{if(video.currentTime>=t-.05)k=i});if(k!==current)go(k,false)});
  steps.forEach(s=>s.addEventListener('click',()=>go(Number(s.dataset.demoStep))));
- $('demoNext').addEventListener('click',()=>{if(current===3){decision=null;go(0);video.currentTime=0;video.play().catch(()=>{});return}go(current+1)});
+ $('demoNext').addEventListener('click',()=>{if(current===3){decision=null;go(0);return}go(current+1)});
  $('demoPrev').addEventListener('click',()=>go(current-1));
  $('demoApprove').addEventListener('click',()=>{decision='approved';$('demoChoice').textContent='Approved for this example recording.';$('demoChoice').style.color='#2f8152';$('demoApprove').textContent='Approved ✓';$('demoDecline').textContent='Decline';});
  $('demoDecline').addEventListener('click',()=>{decision='declined';$('demoChoice').textContent='Declined. This face stays blurred in the shared version.';$('demoChoice').style.color='#a14d57';$('demoDecline').textContent='Declined ✓';$('demoApprove').textContent='Approve';});
