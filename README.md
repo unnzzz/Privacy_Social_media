@@ -1,4 +1,4 @@
-# Privacy Social Media — Frame
+# ARC — Consent-first media sharing
 
 A consent-first social camera experience with a polished, responsive UI.
 
@@ -12,7 +12,7 @@ The `docs/` directory contains a standalone static UI preview. It includes respo
 
 1. Open **Settings → Pages** in this repository.
 2. Under **Build and deployment**, choose **GitHub Actions** as the source.
-3. Open the **Actions** tab and wait for **Deploy Frame preview to GitHub Pages** to finish.
+3. Open the **Actions** tab and wait for **Deploy ARC preview to GitHub Pages** to finish.
 4. Your site will be available at `https://unnzzz.github.io/Privacy_Social_media/`.
 
 The workflow deploys **only `docs/`**. It does not publish the Python app, database, face images, or recording folders.
