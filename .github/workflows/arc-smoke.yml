@@ -36,6 +36,17 @@ jobs:
             console.log('WELCOME_VISIBLE=' + await page.locator('#welcomeExperience').isVisible().catch(()=>false));
             console.log('SIDEBAR_COUNT=' + await page.locator('.sidebar button, .sidebar a, [data-page]').count());
             console.log('AUTH_FORM_COUNT=' + await page.locator('#welcomeAuthForm, #authForm').count());
+            await page.locator('#welcomeSignIn').click();
+            await page.locator('#authDemo').click();
+            console.log('DEMO_WORKSPACE_VISIBLE=' + await page.locator('.app.workspace-open').count());
+            const nav = page.locator('[data-page]');
+            const navCount = await nav.count();
+            for (let i = 0; i < navCount; i++) {
+              const item = nav.nth(i);
+              await item.click();
+              if (!(await item.evaluate(el => el.classList.contains('active')))) throw new Error('Navigation failed for ' + await item.innerText());
+            }
+            console.log('NAV_ITEMS_CLICKED=' + navCount);
             console.log('JS_ERRORS=' + JSON.stringify(errors));
             const health = await page.request.get('https://privacy-social-backend.onrender.com/health', {timeout:90000});
             console.log('BACKEND_HEALTH_STATUS=' + health.status());
