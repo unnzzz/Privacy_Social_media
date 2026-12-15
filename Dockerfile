@@ -17,4 +17,4 @@ COPY . .
 RUN mkdir -p /var/data/known_faces /var/data/recordings
 
 ENV APP_ENV=production DATA_DIR=/var/data
-CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:\$\{PORT:-10000\} --workers 1 --threads 4 --timeout 300 app:app"]
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 4 --timeout 300 app:app"]
