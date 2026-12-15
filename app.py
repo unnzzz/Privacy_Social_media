@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, url_for, request, flash, Response, abort, session, g, jsonify
+from flask import Flask, render_template, redirect, url_for, request, flash, Response, abort, session, g, jsonify, send_from_directory
 from config import Config
 from pathlib import Path
 from models import db, User, FriendRequest, Recording, ConsentRequest, CameraTestEvent
@@ -8,6 +8,8 @@ import os
 import cv2
 import time
 import subprocess
+import uuid
+from werkzeug.utils import secure_filename
 from functools import wraps
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 
@@ -592,6 +594,38 @@ def api_respond_friend_request(request_id):
     item.status = decision
     db.session.commit()
     return jsonify({"status": item.status})
+
+
+
+@app.post("/api/recordings/upload")
+@api_token_required
+def api_upload_recording():
+    uploaded = request.files.get("file")
+    if uploaded is None or not uploaded.filename:
+        return jsonify({"error": "Choose a recording file to upload."}), 400
+    extension = Path(secure_filename(uploaded.filename)).suffix.lower()
+    if extension not in (".webm", ".mp4", ".mov", ".m4v"):
+        return jsonify({"error": "Upload a WebM, MP4, MOV or M4V video."}), 400
+    user_dir = Path(app.config["RECORDINGS_DIR"]) / str(g.api_user.id)
+    user_dir.mkdir(parents=True, exist_ok=True)
+    stored_name = uuid.uuid4().hex + extension
+    uploaded.save(user_dir / stored_name)
+    item = Recording(user_id=g.api_user.id, filename=stored_name, consent_status="private", is_shared=False)
+    db.session.add(item)
+    db.session.commit()
+    return jsonify({"recording": {"id": item.id, "filename": item.filename, "consent_status": item.consent_status, "is_shared": False}, "storage": "temporary"}), 201
+
+
+@app.get("/api/recordings/<int:recording_id>/media")
+@api_token_required
+def api_recording_media(recording_id):
+    item = Recording.query.get_or_404(recording_id)
+    is_owner = item.user_id == g.api_user.id
+    is_approved_shared = item.is_shared and item.consent_status == "approved"
+    if not is_owner and not is_approved_shared:
+        return jsonify({"error": "This recording is private until all required people approve."}), 403
+    user_dir = Path(app.config["RECORDINGS_DIR"]) / str(item.user_id)
+    return send_from_directory(user_dir, secure_filename(item.filename), as_attachment=False, conditional=True)
 
 
 @app.get("/api/recordings")
