@@ -4,7 +4,11 @@ from pathlib import Path
 
 def _database_url():
     """Normalize Render's DATABASE_URL for SQLAlchemy."""
-    url = os.environ.get("DATABASE_URL", "sqlite:///app.db")
+    url = os.environ.get("DATABASE_URL")
+    if not url and os.environ.get("APP_ENV", "development").lower() == "production":
+        raise RuntimeError("Set DATABASE_URL to a managed PostgreSQL connection string in production.")
+    if not url:
+        url = "sqlite:///app.db"
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
     return url
