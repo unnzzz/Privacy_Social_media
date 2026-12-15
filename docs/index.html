@@ -778,6 +778,9 @@ const toastEl=document.getElementById('toast');function toast(s){toastEl.textCon
 const modal=document.getElementById('modal');function ask(title,body,confirm,callback){document.getElementById('modalTitle').textContent=title;document.getElementById('modalText').textContent=body;document.getElementById('modalConfirm').textContent=confirm;modal.classList.add('open');document.getElementById('modalConfirm').onclick=()=>{modal.classList.remove('open');callback?.()}}
 document.getElementById('modalCancel').onclick=()=>modal.classList.remove('open');modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
 document.getElementById('help').onclick=()=>ask('Privacy in ARC','Camera processing and face descriptors stay in this browser tab. The backend stores account data and consent decisions. A local face match is a hint only; it never proves identity or grants permission.','Understood');
+document.getElementById('whatIsArc')?.addEventListener('click',()=>ask('What is ARC?','ARC is a privacy-first concept for understanding where your image appears online and making more informed choices about camera capture and sharing. Start with Image Footprint to explore clearly labelled sample matches. Camera Studio is an optional local test. Consent, People, Shared Feed and Recordings are for account-based sharing workflows.','Got it'));
+document.getElementById('openAccountFromGuide')?.addEventListener('click',()=>{const menu=document.getElementById('accountMenu');menu.open=true;menu.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('accountSummary')?.focus()});
+
 
 const API_DEFAULT='https://privacy-social-backend.onrender.com';
 let apiToken=sessionStorage.getItem('frame-api-token')||'',apiUser=null;
