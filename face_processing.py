@@ -66,8 +66,9 @@ def load_known_encodings():
             else:
                 print("No face found in known_face.jpg")
         else:
-            print("No reference images available. Exiting.")
-            exit(1)
+            # A cloud deployment starts without pre-enrolled faces. User-specific
+            # encodings are loaded after signup; an empty global list is valid.
+            print("No reference images found at startup; continuing with an empty gallery.")
     print(f"Loaded {len(known_encodings)} known face encoding(s).")
     return known_encodings
 
