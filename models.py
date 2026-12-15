@@ -75,3 +75,15 @@ class ConsentRequest(db.Model):
     recipient = db.relationship('User', foreign_keys=[recipient_id])
 
 
+
+
+class CameraTestEvent(db.Model):
+    """Audit-only events from local browser recognition tests; contains no face embeddings."""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    event_type = db.Column(db.String(32), nullable=False)
+    source = db.Column(db.String(16), nullable=False)
+    label = db.Column(db.String(120))
+    confidence = db.Column(db.Float)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    user = db.relationship('User', backref=db.backref('camera_test_events', lazy=True))
