@@ -1,0 +1,46 @@
+name: ARC live smoke test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "docs/index.html"
+      - ".github/workflows/arc-smoke.yml"
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test deployed ARC and Render API
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const page = await browser.newPage();
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
+            page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+            const base = 'https://unnzzz.github.io/Privacy_Social_media/';
+            const response = await page.goto(base, {waitUntil:'networkidle', timeout:90000});
+            console.log('PAGES_STATUS=' + response.status());
+            console.log('TITLE=' + await page.title());
+            console.log('WELCOME_VISIBLE=' + await page.locator('#welcomeExperience').isVisible().catch(()=>false));
+            console.log('SIDEBAR_COUNT=' + await page.locator('.sidebar button, .sidebar a, [data-page]').count());
+            console.log('AUTH_FORM_COUNT=' + await page.locator('#welcomeAuthForm, #authForm').count());
+            console.log('JS_ERRORS=' + JSON.stringify(errors));
+            const health = await page.request.get('https://privacy-social-backend.onrender.com/health', {timeout:90000});
+            console.log('BACKEND_HEALTH_STATUS=' + health.status());
+            console.log('BACKEND_HEALTH_BODY=' + (await health.text()).slice(0,1000));
+            await browser.close();
+            if (!response.ok() || errors.length || !health.ok()) process.exit(1);
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
